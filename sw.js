@@ -1,4 +1,4 @@
-const CACHE_NAME = "ph53-dashboard-v20";
+const CACHE_NAME = "ph53-dashboard-v21";
 
 const FILES_TO_CACHE = [
   "./",
@@ -6,7 +6,8 @@ const FILES_TO_CACHE = [
   "./PH53_Railway_Dashboard_Firebase.html",
   "./manifest.webmanifest",
   "./icon.svg",
-  "./file_00000000e75c81faa868716fbd2795e0.png"
+  "./file_00000000e75c81faa868716fbd2795e0.png",
+  "./ph%2053%20logo%20png.png"
 ];
 
 self.addEventListener("install", event => {

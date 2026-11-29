@@ -289,8 +289,19 @@ else if(i===1){title='Year × Division';rows=years;cols=divs;matrix=rows.map(y=>
 else if(i===2){title='State × Division';rows=states;cols=divs;matrix=rows.map(st=>cols.map(d=>W.filter(r=>r[3]===st&&r[2]===d).length));rowIndex=3}
 else return;
 const totals=matrix.map(a=>a.reduce((x,y)=>x+y,0)),max=Math.max(1,...totals),grand=totals.reduce((x,y)=>x+y,0),fmt=n0;
-$('#dt').innerHTML=`<p><button class="back" onclick="divs()">Back</button></p><h2>${title}</h2><p class="mu">Works summary — Division नुसार</p><div class="sc"><table><thead><tr><th>${i===0?'Division':i===1?'Year':'State'}</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td class="lk" onclick="works({i:${rowIndex},v:${JSON.stringify(r)},l:'${i===0?'Division':i===1?'Year':'State'}'},'dsummary(${i})')">${r}</td>${matrix[j].map(x=>`<td class="${x?'':'z'}">${x?fmt(x):'–'}</td>`).join('')}<td><b>${fmt(totals[j])}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${cols.map((_,j)=>`<td><b>${fmt(matrix.reduce((a,r)=>a+r[j],0))}</b></td>`).join('')}<td><b>${fmt(grand)}</b></td></tr></tfoot></table></div><p class="mu">एकूण ${fmt(grand)} works</p>`;
+$('#dt').innerHTML=`<p><button class="back" onclick="divs()">Back</button></p><h2>${title}</h2><p class="mu">Works summary — Division नुसार</p><p><button class="back" onclick="dsummaryExport(${i},'download')">Download Excel</button> <button class="back" onclick="dsummaryExport(${i},'copy')">Copy</button></p><p id="dsm" class="mu"></p><div class="sc"><table><thead><tr><th>${i===0?'Division':i===1?'Year':'State'}</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td class="lk" onclick="works({i:${rowIndex},v:${JSON.stringify(r)},l:'${i===0?'Division':i===1?'Year':'State'}'},'dsummary(${i})')">${r}</td>${matrix[j].map(x=>`<td class="${x?'':'z'}">${x?fmt(x):'–'}</td>`).join('')}<td><b>${fmt(totals[j])}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${cols.map((_,j)=>`<td><b>${fmt(matrix.reduce((a,r)=>a+r[j],0))}</b></td>`).join('')}<td><b>${fmt(grand)}</b></td></tr></tfoot></table></div><p class="mu">एकूण ${fmt(grand)} works</p>`;
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
+async function dsummaryExport(i,action){const W=D.w,divs=D.v[4].rows,years=D.v[1].rows,states=D.v[2].rows,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];let title='',rows=[],cols=[],matrix=[];
+const bucket=r=>{const n=B.findIndex(x=>r[7]<=x);return n<0?8:n};
+if(i===0){title='Division x Progress';rows=divs;cols=BL;matrix=rows.map(d=>cols.map((_,j)=>W.filter(r=>r[2]===d&&bucket(r)===j).length))}
+else if(i===1){title='Year x Division';rows=years;cols=divs;matrix=rows.map(y=>cols.map(d=>W.filter(r=>r[4]===y&&r[2]===d).length))}
+else if(i===2){title='State x Division';rows=states;cols=divs;matrix=rows.map(st=>cols.map(d=>W.filter(r=>r[3]===st&&r[2]===d).length))}
+else return;
+const total=a=>a.reduce((x,y)=>x+y,0),A=[[i===0?'Division':i===1?'Year':'State',...cols,'Total'],...rows.map((r,j)=>[r,...matrix[j],total(matrix[j])]),['Total',...cols.map((_,j)=>total(matrix.map(r=>r[j]))),total(matrix.flat())]],G={};
+A.forEach((row,ri)=>row.forEach((v,ci)=>G[ri+','+ci]={v,s:ri===0?2:ri===A.length-1?3:1}));
+const msg=$('#dsm');
+if(action==='copy'){await cp(G,msg);return}
+const name='PH-53 '+title+'.xlsx',blob=xlsx([[title.replace(/ x /g,' x '),{G,M:[]}]]);await sv(name,blob,msg)}
 function sums(){$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+dlui();
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 const FN={nm:'short name of work',yr:'year of sanction',pb:'pb item (pb,lb,drm)',dv:'division',st:'state',ag:'executing agency rly',co:'current cost',pr:'%age phy. progress'};

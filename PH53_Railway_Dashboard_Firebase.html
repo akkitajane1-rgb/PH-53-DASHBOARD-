@@ -385,7 +385,7 @@ m.textContent='Copy झालं. Excel किंवा Google Sheets मध्�
 async function dl(sel,fn){sv(fn||'PH-53 summaries.xlsx',xlsx(layout(sel)),$('#dm'))}
 const dlui=()=>`<h2>Excel download</h2><p class="mu">Download करायचे summaries निवडा.</p><div id="ck">${D.v.map((v,i)=>`<label class="ck"><input type="checkbox" value="${i}"> ${v.t}</label>`).join('')}</div><p><button class="back" onclick="dsel()">Download selected (Excel)</button> <button class="back" onclick="cps()">Copy</button> <button class="back" onclick="document.querySelectorAll('#ck input').forEach(c=>c.checked=true)">Select all</button></p><p id="dm" class="mu"></p>`;
 function dsel(){const s=[...document.querySelectorAll('#ck input:checked')].map(c=>+c.value);if(!s.length){$('#dm').textContent='आधी किमान एक summary निवडा.';return}dl(s,s.length==1?'PH-53 '+D.v[s[0]].t.replace('×','x')+'.xlsx':'PH-53 summaries.xlsx')}
-function wG(){const W=S.W||[],X=D.cols&&D.cols.length,NM=D.w.some(r=>r[0]!='(no name)');
+function wG(){const W=D.w.filter(r=>(!S.f||r[S.f.i]==S.f.v)&&(!S.a||r[1]==S.a)&&(!S.s||r[8]==S.s)&&(!S.q||(r[0]+' '+Object.values(r[9]||{}).join(' ')).toLowerCase().includes(S.q))),X=D.cols&&D.cols.length,NM=D.w.some(r=>r[0]!='(no name)');
 const H=[...(NM?['Name of work']:[]),...(X?D.cols:['Agency','Division','State','Year','PB','Cost ₹ Cr','Progress %']),'Status'],cv=x=>/^(-?[1-9]\d{0,11}(\.\d+)?|0(\.\d+)?)$/.test(x)?+x:x,G={},row=r=>[...(NM?[r[0]]:[]),...(X?D.cols.map(c=>cv((r[9]||{})[c]||'')):[r[1],r[2],r[3],r[4],r[5],r[6],r[7]]),r[8]];
 [H,...W.map(row)].forEach((a,i)=>a.forEach((v,j)=>{G[i+','+j]={v,s:i?1:2}}));
 const nf=[S.a,S.f&&S.f.v,S.s].filter(Boolean).join(' ').replace(/\//g,'-').replace(/[^\w ()+.\-]/g,'').slice(0,50);return{G,n:'PH-53 works'+(nf?' - '+nf:'')+'.xlsx'}}

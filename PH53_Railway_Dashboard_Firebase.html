@@ -87,7 +87,7 @@ header:after{
 }
 .brandline{
  position:relative;z-index:1;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;opacity:1 !important;filter:none !important;text-shadow:0 1px 3px #06152a;font:900 11px/1.2 'Arial Black',Impact,system-ui,sans-serif;-webkit-text-stroke:0.75px #ffffff;
- letter-spacing:2.4px;margin:0 0 10px
+ letter-spacing:2.4px;margin:0 0 10px;animation:ph53glow 3.2s ease-in-out infinite
 }
 .brandline span{color:var(--gold);padding:0 5px}
 .board{
@@ -99,8 +99,13 @@ header:after{
  margin:2px 0 0;cursor:pointer
 }
 .board:before,.board:after{display:none}
-.board{animation:ph53move 7s ease-in-out infinite alternate}
+.board{animation:ph53move 7s ease-in-out infinite alternate,ph53pulse 2.8s ease-in-out infinite}
 @keyframes ph53move{from{left:0}to{left:max(0px,calc(100vw - 270px))}}
+@keyframes ph53pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes ph53glow{0%,100%{filter:brightness(1) drop-shadow(0 0 1px #fff)}50%{filter:brightness(1.22) drop-shadow(0 0 7px #fff)}}
+@keyframes ph53subtitle{0%{transform:translateX(0);opacity:.82}100%{transform:translateX(8px);opacity:1}}
+header p{animation:ph53subtitle 4s ease-in-out infinite alternate;transform-origin:left center}
+@media(prefers-reduced-motion:reduce){.brandline,.board,header p{animation:none!important;transform:none!important}}
 
 header p{
  position:relative;z-index:1;color:#d5e2ef;margin:12px 0 17px;

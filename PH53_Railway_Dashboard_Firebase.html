@@ -333,6 +333,8 @@ return{k:{w:W.length,c:+S(W,r=>r[6]).toFixed(2),d:W.filter(r=>r[8]=='Completed')
 let DB=null,FB_AUTH=null,FB_READY=false,LAST_UPDATED=0;
 function cloudLoading(msg,error=false){const el=document.querySelector('#cloudLoading');if(el){el.textContent=msg;el.classList.toggle('error',error)}}
 function cloudReady(){document.body.classList.add('cloud-ready');const el=document.querySelector('#cloudLoading');if(el)el.hidden=true}
+// Show the embedded dashboard immediately; Firebase refreshes it when Cloud responds.
+try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard render failed:',startupError)}
 // Firebase cloud storage adapter: existing dashboard data/formulas remain unchanged.
 (async()=>{try{
  const [appMod,authMod,fsMod]=await Promise.all([

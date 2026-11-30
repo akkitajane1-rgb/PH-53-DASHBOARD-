@@ -342,14 +342,12 @@ function cloudReady(){document.body.classList.add('cloud-ready');const el=docume
  ]);
  const firebaseConfig={apiKey:'AIzaSyCLmBJBMmhBlDzdFdboIt-fq_yIH8Wxp8U',authDomain:'ph-53-dashboard-ba9dd.firebaseapp.com',projectId:'ph-53-dashboard-ba9dd',storageBucket:'ph-53-dashboard-ba9dd.firebasestorage.app',messagingSenderId:'196941726189',appId:'1:196941726189:web:646c5530e177e173a3e7e4'};
  const app=appMod.initializeApp(firebaseConfig),db=fsMod.getFirestore(app);FB_AUTH=authMod.getAuth(app);
- DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return {get:async()=>{const snap=await Promise.race([fsMod.getDoc(ref),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Cloud कडून उत्तर मिळण्यास 30 सेकंदांपेक्षा जास्त वेळ लागला. Internet किंवा Firebase connection तपासा.')),30000))]);return {exists:snap.exists(),data:()=>snap.data()}},set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
+ DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return {get:async()=>{const snap=await fsMod.getDoc(ref);return {exists:snap.exists(),data:()=>snap.data()}},set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
  FB_READY=true;
- cloudLoading('Cloud शी संपर्क होत आहे. नवीन डेटाची माहिती घेत आहोत...');
  const m=await DB.doc('ph53/meta').get();
- if(m.exists){const meta=m.data();LAST_UPDATED=meta.t||0;let W=[];const total=Number(meta.n)||0;
-  if(!Number.isInteger(total)||total<1)throw new Error('Cloud metadata मध्ये chunks ची संख्या चुकीची आहे.');
-  cloudLoading('Cloud मधील नवीन डेटा एकाच वेळी लोड होत आहे...');const chunks=await Promise.all(Array.from({length:total},(_,i)=>DB.doc('ph53/c'+i).get()));for(let i=0;i<chunks.length;i++){const c=chunks[i];if(!c.exists)throw new Error('Cloud data chunk '+(i+1)+' उपलब्ध नाही. Admin कडून पुन्हा Save करून घ्या.');const rows=JSON.parse(c.data().r);if(!Array.isArray(rows))throw new Error('Cloud data chunk '+(i+1)+' योग्य स्वरूपात नाही.');W.push(...rows)}
-  if(W.length){D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}paint();cloudReady()}
+ if(m.exists){LAST_UPDATED=m.data().t||0;let W=[];
+  for(let i=0;i<m.data().n;i++){const c=await DB.doc('ph53/c'+i).get();if(c.exists)W=W.concat(JSON.parse(c.data().r))}
+  if(W.length){D=build(W);if(m.data().c){const cc=JSON.parse(m.data().c);if(cc.length)D.cols=cc}paint();cloudReady()}
   else cloudLoading('Cloud मध्ये Works डेटा उपलब्ध नाही. कृपया Admin कडून डेटा Save करून घ्या.',true);
  }else cloudLoading('Cloud मध्ये डेटा उपलब्ध नाही. कृपया Admin कडून डेटा Save करून घ्या.',true);
  // Live Sync: refresh connected dashboards whenever Admin saves cloud data.
@@ -359,8 +357,10 @@ function cloudReady(){document.body.classList.add('cloud-ready');const el=docume
   try{
    if(!snap.exists())return;
    const meta=snap.data();LAST_UPDATED=meta.t||0;const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();let latest=[];
-   const parts=await Promise.all(Array.from({length:Number(meta.n)||0},(_,i)=>DB.doc('ph53/c'+i).get()));
-   for(const part of parts){if(!part.exists)throw new Error('Live sync data chunk उपलब्ध नाही.');const rows=JSON.parse(part.data().r);if(!Array.isArray(rows))throw new Error('Live sync data chunk योग्य स्वरूपात नाही.');latest.push(...rows)}
+   for(let i=0;i<meta.n;i++){
+    const part=await DB.doc('ph53/c'+i).get();
+    if(part.exists)latest=latest.concat(JSON.parse(part.data().r));
+   }
    if(run!==liveSyncRun||!latest.length)return;
    D=build(latest);
    if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}

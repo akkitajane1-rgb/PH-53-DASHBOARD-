@@ -267,8 +267,8 @@ function paint(){const k=D.k;
 $('#mini').innerHTML=`<div class="card"><h3>Completion</h3><div class="dn" style="--p:${pc.toFixed(1)}"><div><b>${pc.toFixed(1)}%</b><span>Completed</span></div></div><p class="mu">${n0(k.d)} of ${n0(k.w)} works</p></div><div class="card"><h3>Top agencies by works</h3>${ag.map(([a,c])=>`<div class="br"><span>${a}</span><div class="tr"><i style="width:${c/mx*100}%"></i></div><b>${n0(c)}</b></div>`).join('')}</div>`}
 $('#kp').innerHTML=`<div class="k"><b>${n0(k.w)}</b><span>Works</span></div><div class="k"><b>${n2(k.c)}</b><span>Cost (₹ crore)</span></div><div class="k"><b>${n0(k.d)}</b><span>Completed (${(k.d/k.w*100).toFixed(1)}%)</span><div class="pr"><i style="width:${k.d/k.w*100}%"></i></div></div><div class="k"><b>${n0(k.w-k.d)}</b><span>WIP</span></div>`;
 $('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>Executing Agency किंवा Division नुसार works पाहा</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length} summaries, choose one to open</small></div><em>${D.v.length} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Excel file निवडा, सगळं आपोआप बदलतं</small></div><em>Update</em></button>`;
-}D=build(D.w);
-// Render only after the embedded dashboard data and helpers are initialized.
+}
+// Render the verified embedded dashboard first; Cloud data will replace it after sync.
 try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard render failed:',startupError);cloudReady()}
 const IX=[1,4,3,5,2];let S={};
 const wk=(i,j)=>works({i:IX[i],v:D.v[i].rows[j],l:D.v[i].th},'show('+i+')');

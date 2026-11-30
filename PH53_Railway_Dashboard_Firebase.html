@@ -348,7 +348,7 @@ function cloudReady(){document.body.classList.add('cloud-ready');const el=docume
  const m=await DB.doc('ph53/meta').get();
  if(m.exists){const meta=m.data();LAST_UPDATED=meta.t||0;let W=[];const total=Number(meta.n)||0;
   if(!Number.isInteger(total)||total<1)throw new Error('Cloud metadata मध्ये chunks ची संख्या चुकीची आहे.');
-  for(let i=0;i<total;i++){cloudLoading('Cloud मधील नवीन डेटा लोड होत आहे... ('+(i+1)+'/'+total+')');const c=await DB.doc('ph53/c'+i).get();if(!c.exists)throw new Error('Cloud data chunk '+(i+1)+' उपलब्ध नाही. Admin कडून पुन्हा Save करून घ्या.');const rows=JSON.parse(c.data().r);if(!Array.isArray(rows))throw new Error('Cloud data chunk '+(i+1)+' योग्य स्वरूपात नाही.');W=W.concat(rows)}
+  cloudLoading('Cloud मधील नवीन डेटा एकाच वेळी लोड होत आहे...');const chunks=await Promise.all(Array.from({length:total},(_,i)=>DB.doc('ph53/c'+i).get()));for(let i=0;i<chunks.length;i++){const c=chunks[i];if(!c.exists)throw new Error('Cloud data chunk '+(i+1)+' उपलब्ध नाही. Admin कडून पुन्हा Save करून घ्या.');const rows=JSON.parse(c.data().r);if(!Array.isArray(rows))throw new Error('Cloud data chunk '+(i+1)+' योग्य स्वरूपात नाही.');W.push(...rows)}
   if(W.length){D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}paint();cloudReady()}
   else cloudLoading('Cloud मध्ये Works डेटा उपलब्ध नाही. कृपया Admin कडून डेटा Save करून घ्या.',true);
  }else cloudLoading('Cloud मध्ये डेटा उपलब्ध नाही. कृपया Admin कडून डेटा Save करून घ्या.',true);
@@ -359,10 +359,8 @@ function cloudReady(){document.body.classList.add('cloud-ready');const el=docume
   try{
    if(!snap.exists())return;
    const meta=snap.data();LAST_UPDATED=meta.t||0;const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();let latest=[];
-   for(let i=0;i<meta.n;i++){
-    const part=await DB.doc('ph53/c'+i).get();
-    if(part.exists)latest=latest.concat(JSON.parse(part.data().r));
-   }
+   const parts=await Promise.all(Array.from({length:Number(meta.n)||0},(_,i)=>DB.doc('ph53/c'+i).get()));
+   for(const part of parts){if(!part.exists)throw new Error('Live sync data chunk उपलब्ध नाही.');const rows=JSON.parse(part.data().r);if(!Array.isArray(rows))throw new Error('Live sync data chunk योग्य स्वरूपात नाही.');latest.push(...rows)}
    if(run!==liveSyncRun||!latest.length)return;
    D=build(latest);
    if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}

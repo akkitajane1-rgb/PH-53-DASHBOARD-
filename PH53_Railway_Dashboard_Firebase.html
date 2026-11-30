@@ -333,8 +333,6 @@ return{k:{w:W.length,c:+S(W,r=>r[6]).toFixed(2),d:W.filter(r=>r[8]=='Completed')
 let DB=null,FB_AUTH=null,FB_READY=false,LAST_UPDATED=0;
 function cloudLoading(msg,error=false){const el=document.querySelector('#cloudLoading');if(el){el.textContent=msg;el.classList.toggle('error',error)}}
 function cloudReady(){document.body.classList.add('cloud-ready');const el=document.querySelector('#cloudLoading');if(el)el.hidden=true}
-// Open immediately with the embedded snapshot; Firebase refreshes it in the background.
-try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard render failed:',startupError)}
 // Firebase cloud storage adapter: existing dashboard data/formulas remain unchanged.
 (async()=>{try{
  const [appMod,authMod,fsMod]=await Promise.all([
@@ -347,9 +345,10 @@ try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard re
  DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return {get:async()=>{const snap=await fsMod.getDoc(ref);return {exists:snap.exists(),data:()=>snap.data()}},set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
  FB_READY=true;
  const m=await DB.doc('ph53/meta').get();
- if(m.exists){LAST_UPDATED=m.data().t||0;let W=[];
-  for(let i=0;i<m.data().n;i++){const c=await DB.doc('ph53/c'+i).get();if(c.exists)W=W.concat(JSON.parse(c.data().r))}
-  if(W.length){D=build(W);if(m.data().c){const cc=JSON.parse(m.data().c);if(cc.length)D.cols=cc}paint();cloudReady()}
+ if(m.exists){const meta=m.data();LAST_UPDATED=meta.t||0;let W=[];const total=Number(meta.n)||0;
+  if(!Number.isInteger(total)||total<1)throw new Error('Cloud metadata मध्ये chunks ची संख्या चुकीची आहे.');
+  for(let i=0;i<total;i++){cloudLoading('Cloud मधील नवीन डेटा लोड होत आहे... ('+(i+1)+'/'+total+')');const c=await DB.doc('ph53/c'+i).get();if(!c.exists)throw new Error('Cloud data chunk '+(i+1)+' उपलब्ध नाही. Admin कडून पुन्हा Save करून घ्या.');const rows=JSON.parse(c.data().r);if(!Array.isArray(rows))throw new Error('Cloud data chunk '+(i+1)+' योग्य स्वरूपात नाही.');W=W.concat(rows)}
+  if(W.length){D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}paint();cloudReady()}
   else cloudLoading('Cloud मध्ये Works डेटा उपलब्ध नाही. कृपया Admin कडून डेटा Save करून घ्या.',true);
  }else cloudLoading('Cloud मध्ये डेटा उपलब्ध नाही. कृपया Admin कडून डेटा Save करून घ्या.',true);
  // Live Sync: refresh connected dashboards whenever Admin saves cloud data.

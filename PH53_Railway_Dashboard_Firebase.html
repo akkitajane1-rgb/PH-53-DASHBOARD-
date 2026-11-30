@@ -268,6 +268,8 @@ $('#mini').innerHTML=`<div class="card"><h3>Completion</h3><div class="dn" style
 $('#kp').innerHTML=`<div class="k"><b>${n0(k.w)}</b><span>Works</span></div><div class="k"><b>${n2(k.c)}</b><span>Cost (₹ crore)</span></div><div class="k"><b>${n0(k.d)}</b><span>Completed (${(k.d/k.w*100).toFixed(1)}%)</span><div class="pr"><i style="width:${k.d/k.w*100}%"></i></div></div><div class="k"><b>${n0(k.w-k.d)}</b><span>WIP</span></div>`;
 $('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>Executing Agency किंवा Division नुसार works पाहा</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length} summaries, choose one to open</small></div><em>${D.v.length} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Excel file निवडा, सगळं आपोआप बदलतं</small></div><em>Update</em></button>`;
 }D=build(D.w);
+// Render only after the embedded dashboard data and helpers are initialized.
+try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard render failed:',startupError);cloudReady()}
 const IX=[1,4,3,5,2];let S={};
 const wk=(i,j)=>works({i:IX[i],v:D.v[i].rows[j],l:D.v[i].th},'show('+i+')');
 function agencyPicker(){const A=(S.f&&S.f.i==2?D.v[0].rows.slice(6):D.v[0].rows),label=S.allA?'All agencies':S.a.length?S.a.join(', '):'Select agency';return `<div class="pickWrap"><div class="pickDisplay" id="agencySelected">${label}</div><select multiple size="1" aria-label="Select multiple agencies" onchange="setAgencyPick(this)"><option value="" disabled ${!S.allA&&!S.a.length?'selected':''}>Select agency</option><option value="__ALL__" ${S.allA?'selected':''}>All agencies</option>${A.map(a=>`<option value="${a}" ${S.a.includes(a)?'selected':''}>${a}</option>`).join('')}</select></div>`}
@@ -333,8 +335,6 @@ return{k:{w:W.length,c:+S(W,r=>r[6]).toFixed(2),d:W.filter(r=>r[8]=='Completed')
 let DB=null,FB_AUTH=null,FB_READY=false,LAST_UPDATED=0;
 function cloudLoading(msg,error=false){const el=document.querySelector('#cloudLoading');if(el){el.textContent=msg;el.classList.toggle('error',error)}}
 function cloudReady(){document.body.classList.add('cloud-ready');const el=document.querySelector('#cloudLoading');if(el)el.hidden=true}
-// Show the embedded dashboard immediately; Firebase refreshes it when Cloud responds.
-try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard render failed:',startupError)}
 // Firebase cloud storage adapter: existing dashboard data/formulas remain unchanged.
 (async()=>{try{
  const [appMod,authMod,fsMod]=await Promise.all([

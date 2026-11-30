@@ -289,8 +289,8 @@ $('#dt').innerHTML=`<p><button class="back" onclick="worksMenu()">Back</button><
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 function divs(){divisionBrowse()}
 function agencyOrder(a){const rank=x=>{const v=String(x||'').trim().toUpperCase();return v.startsWith('DRM/')?0:(v.startsWith('CAO(C)')||v.startsWith('CAO(CON)'))?1:2};return a.sort((x,y)=>rank(x)-rank(y)||String(x).localeCompare(String(y),'en',{numeric:true,sensitivity:'base'}))}
-function yearWorks(y,b){works({i:4,v:y,l:'Year of Sanction'},b)}
-function yearAgencyWorks(y,a,b){works({i:4,v:y,l:'Year of Sanction'},b);S.a=[a];wl()}
+function yearWorks(y,b){const back=b||'divisionBrowse()';works({i:4,v:String(y),l:'Year of Sanction'},back);S.f={i:4,v:String(y),l:'Year of Sanction'};wl()}
+function yearAgencyWorks(y,a,b){const back=b||'divisionBrowse()';works({i:4,v:String(y),l:'Year of Sanction'},back);S.f={i:4,v:String(y),l:'Year of Sanction'};S.a=[a];wl()}
 function dsummary(i){const W=D.w.filter(r=>!S.summaryDivision||r[2]===S.summaryDivision),divs=S.summaryDivision?[S.summaryDivision]:D.v[4].rows,years=D.v[1].rows,states=D.v[2].rows,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];let title='',rows=[],cols=[],matrix=[],rowIndex=2;
 const bucket=r=>{const n=B.findIndex(x=>r[7]<=x);return n<0?8:n};
 if(i===0){title='Agency × Progress';rows=agencyOrder([...new Set(W.map(r=>r[1]).filter(Boolean))]);cols=BL;matrix=rows.map(a=>cols.map((_,j)=>W.filter(r=>r[1]===a&&bucket(r)===j).length));rowIndex=1}

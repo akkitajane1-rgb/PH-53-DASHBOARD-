@@ -335,7 +335,6 @@ let DB=null,FB_AUTH=null,FB_READY=false,LAST_UPDATED=0;
 function cloudLoading(msg,error=false){const el=document.querySelector('#cloudLoading');if(el){el.textContent=msg;el.classList.toggle('error',error)}}
 function cloudReady(){document.body.classList.add('cloud-ready');const el=document.querySelector('#cloudLoading');if(el)el.hidden=true}
 // Build the embedded 728-work dataset after all dashboard helpers are initialized.
-D=build(D.w);
 try{paint();cloudReady()}catch(startupError){console.error('Initial dashboard render failed:',startupError);cloudLoading('Dashboard सुरू करताना त्रुटी आली. कृपया पुन्हा उघडा.',true)}
 // Firebase cloud storage adapter: existing dashboard data/formulas remain unchanged.
 (async()=>{try{

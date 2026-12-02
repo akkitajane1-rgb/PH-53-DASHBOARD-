@@ -406,13 +406,13 @@ for(;n--;){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getU
 F[nm]=async()=>m?new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):d;p+=46+nl+el+cl}return F}
 function cleanExcelNumber(x){
  const s=String(x??'').trim();
- if(!/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(s))return x;
+ if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))return x;
  if(/[eE]/.test(s)){
   const n=Number(s);
   if(!Number.isFinite(n))return x;
   return n.toLocaleString('fullwide',{useGrouping:false,maximumFractionDigits:20});
  }
- return s.replace(/\\.0+$/,'');
+ return s.replace(/\.0+$/,'');
 }
 async function readX(buf){
  const F=await unz(buf),X=async n=>F[n]?new DOMParser().parseFromString(new TextDecoder().decode(await F[n]()),'text/xml'):null,tg={},out=[];

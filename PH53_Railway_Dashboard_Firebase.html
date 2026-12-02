@@ -470,7 +470,7 @@ if(best<3||!(bx.nm>=0||bx.ag>=0)){skip.push(`${nm} (header row सापडल�
 const rawHd=[...R[bi]].map(x=>String(x==null?'':x)),hd=rawHd.map(sx);rawHd.forEach((h,j)=>{if(sx(h)&&j!=bx.nm)CS.add(h)});const fz=K.filter(k=>bx[k]>=0&&nz(hd[bx[k]])!=nz(FN[k]));let c=0,sk=0;for(let i=bi+1;i<R.length;i++){const r=R[i];if(!r)continue;const g=(k,lab)=>(bx[k]>=0&&sx(r[bx[k]])!==''?String(r[bx[k]]):'')||lab,a=sx(g('ag','')),co=num(r[bx.co]),p=num(r[bx.pr]);
 const okr=bx.nm>=0?(sx(g('nm',''))||(a&&co>0)):(a||sx(g('dv',''))||sx(g('st',''))||sx(g('yr',''))||sx(g('pb','')));
 if(!okr){if(r.some(x=>sx(x)))sk++;continue}
-W.push([g('nm','(no name)'),AL[a]||a||'(Agency blank)',g('dv','(Division blank)'),g('st','(State blank)'),g('yr','(Year blank)'),g('pb','(PB blank)'),+(co/10000).toFixed(4),p,p>=100?'Completed':'WIP',(()=>{const ex={};hd.forEach((h,j)=>{if(h&&j!=bx.nm){const x=String(r[j]==null?'':r[j]);if(x!=='')ex[h]=x}});return ex})()]);c++}
+W.push([g('nm','(no name)'),AL[a]||a||'(Agency blank)',g('dv','(Division blank)'),g('st','(State blank)'),g('yr','(Year blank)'),g('pb','(PB blank)'),+(co/10000).toFixed(4),p,p>=100?'Completed':'WIP',(()=>{const ex={};rawHd.forEach((h,j)=>{if(sx(h)&&j!=bx.nm){const x=String(r[j]==null?'':r[j]);if(x!=='')ex[h]=x}});return ex})()]);c++}
 used.push(`${nm}: ${c}${miss.length?` (columns सापडले नाहीत: ${miss.map(k=>FN[k]).join(', ')})`:''}${fz.length?` (मानलेले: ${fz.map(k=>FN[k]+' ← '+hd[bx[k]]).join(', ')})`:''}${bi?` (header row ${bi+1})`:''}${sk?`, ${sk} rows वगळल्या`:''}`)}
 const sn=skip.length?` छोडलेल्या sheets: ${skip.join('; ')}.`:'';
 if(!W.length){msg.textContent='कोणत्याही sheet मध्ये हे सगळे headers सापडले नाहीत: '+Object.values(FN).join(', ')+'.'+sn;return}

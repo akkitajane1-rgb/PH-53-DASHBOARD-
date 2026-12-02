@@ -404,6 +404,16 @@ return zip([['[Content_Types].xml',H+`<Types xmlns="${R}package/2006/content-typ
 async function unz(buf){const u=new Uint8Array(buf),dv=new DataView(buf),F={};let e=u.length-22;while(e>0&&dv.getUint32(e,true)!=0x06054b50)e--;let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);
 for(;n--;){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=new TextDecoder().decode(u.slice(p+46,p+46+nl)),st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),d=u.slice(st,st+cs);
 F[nm]=async()=>m?new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):d;p+=46+nl+el+cl}return F}
+function cleanExcelNumber(x){
+ const s=String(x??'').trim();
+ if(!/^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(s))return x;
+ if(/[eE]/.test(s)){
+  const n=Number(s);
+  if(!Number.isFinite(n))return x;
+  return n.toLocaleString('fullwide',{useGrouping:false,maximumFractionDigits:20});
+ }
+ return s.replace(/\\.0+$/,'');
+}
 async function readX(buf){
  const F=await unz(buf),X=async n=>F[n]?new DOMParser().parseFromString(new TextDecoder().decode(await F[n]()),'text/xml'):null,tg={},out=[];
  const sd=await X('xl/sharedStrings.xml'),ss=sd?[...sd.getElementsByTagName('si')].map(s=>[...s.getElementsByTagName('t')].map(t=>t.textContent).join('')):[],wb=await X('xl/workbook.xml'),rl=await X('xl/_rels/workbook.xml.rels'),st=await X('xl/styles.xml'),nf={};
@@ -418,7 +428,7 @@ async function readX(buf){
   for(const c of d.getElementsByTagName('c')){
    const m=/([A-Z]+)(\d+)/.exec(c.getAttribute('r'));if(!m)continue;
    const ci=[...m[1]].reduce((a,h)=>a*26+h.charCodeAt(0)-64,0)-1,ri=+m[2]-1,t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],is=c.getElementsByTagName('t')[0],raw=v?v.textContent:'',style=+(c.getAttribute('s')||0);
-   const value=t=='s'?ss[+raw]:t=='inlineStr'?(is?is.textContent:''):raw;
+   const value=t=='s'?ss[+raw]:t=='inlineStr'?(is?is.textContent:''):cleanExcelNumber(raw);
    (rows[ri]=rows[ri]||[])[ci]=value;
   }
   const headerRow=rows.findIndex(r=>r&&r.some(v=>typeof v==='string'&&/[a-z]/i.test(v))&&r.filter(v=>v!==undefined&&v!=='').length>1);

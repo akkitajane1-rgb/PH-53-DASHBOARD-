@@ -324,7 +324,7 @@ function combinedExportRows(){
  const W=D.w,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
  const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
  const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES'];
- const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
+ const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
  const yearBase=D.v[1].rows||[],years=[...yearBase.filter(y=>W.some(r=>String(r[4])===String(y))),...new Set(W.map(r=>String(r[4]||'').trim()).filter(y=>y&&!yearBase.includes(y)))];
  const rows=[['Executing Agency Rly','Year of Sanction',...BL,'Total']],grand=Array(9).fill(0);let grandTotal=0;
  agencies.forEach(a=>{const ys=years.filter(y=>W.some(r=>r[1]===a&&String(r[4])===String(y)));const totals=Array(9).fill(0);let agencyTotal=0;

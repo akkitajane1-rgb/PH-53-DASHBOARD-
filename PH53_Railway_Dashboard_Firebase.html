@@ -323,7 +323,7 @@ function combinedWorks(agency,year,bucket){works(null,'combinedSummary()');S.ext
 function combinedSummary(){
  const W=D.w, B=[25,50,75,95,96,97,98,99], BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
  const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
- const agencies=agencyOrder([...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))]);
+ const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES']; const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
  const yearBase=D.v[1].rows||[], years=[...yearBase.filter(y=>W.some(r=>String(r[4])===String(y))),...new Set(W.map(r=>String(r[4]||'').trim()).filter(y=>y&&!yearBase.includes(y)))];
  let html='<p><button class="back" onclick="sums()">Back</button></p><h2>Combined Summary</h2><p class="mu">Executing Agency Rly × Year of Sanction × Physical Progress. आकड्यांवर क्लिक करून संबंधित Works पाहा.</p><div class="sc"><table><thead><tr><th>Executing Agency Rly</th><th>Year of Sanction</th>'+BL.map(x=>'<th>'+x+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
  const grand=Array(9).fill(0);let grandTotal=0;

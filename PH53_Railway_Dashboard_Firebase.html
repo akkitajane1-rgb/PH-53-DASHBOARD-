@@ -320,12 +320,31 @@ const msg=$('#dsm');
 if(action==='copy'){await cp(G,msg);return}
 const name='PH-53 '+title+'.xlsx',blob=xlsx([[title.replace(/ x /g,' x '),{G,M:[]}]]);await sv(name,blob,msg)}
 function combinedWorks(agency,year,bucket){works(null,'combinedSummary()');S.extra=r=>(!agency||r[1]===agency)&&(!year||String(r[4])===String(year))&&(bucket==null||(()=>{const B=[25,50,75,95,96,97,98,99],n=B.findIndex(x=>Number(r[7])<=x);return(n<0?8:n)===bucket})());wl();const back=$('#dt').querySelector('button.back');if(back)back.onclick=()=>combinedSummary()}
+function combinedExportRows(){
+ const W=D.w,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
+ const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
+ const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES'];
+ const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
+ const yearBase=D.v[1].rows||[],years=[...yearBase.filter(y=>W.some(r=>String(r[4])===String(y))),...new Set(W.map(r=>String(r[4]||'').trim()).filter(y=>y&&!yearBase.includes(y)))];
+ const rows=[['Executing Agency Rly','Year of Sanction',...BL,'Total']],grand=Array(9).fill(0);let grandTotal=0;
+ agencies.forEach(a=>{const ys=years.filter(y=>W.some(r=>r[1]===a&&String(r[4])===String(y)));const totals=Array(9).fill(0);let agencyTotal=0;
+  ys.forEach(y=>{const x=W.filter(r=>r[1]===a&&String(r[4])===String(y)),counts=BL.map((_,j)=>x.filter(r=>bucket(r)===j).length),total=counts.reduce((p,v)=>p+v,0);counts.forEach((v,j)=>{totals[j]+=v;grand[j]+=v});agencyTotal+=total;grandTotal+=total;rows.push([a,y,...counts,total])});
+  rows.push([a+' Total','',...totals,agencyTotal]);
+ });
+ rows.push(['Grand Total','',...grand,grandTotal]);return rows;
+}
+function combinedExport(mode){
+ const rows=combinedExportRows(),G={};rows.forEach((row,i)=>row.forEach((v,j)=>{G[i+','+j]={v,s:i===0?2:(i===rows.length-1||/ Total$/.test(String(row[0]))?3:1)}}));
+ const msg=$('#combinedMsg');
+ if(mode==='copy'){cp(G,msg);return}
+ sv('PH-53 Combined Summary.xlsx',xlsx([['Combined Summary',{G,M:[]}]]),msg);
+}
 function combinedSummary(){
  const W=D.w, B=[25,50,75,95,96,97,98,99], BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
  const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
  const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES']; const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
  const yearBase=D.v[1].rows||[], years=[...yearBase.filter(y=>W.some(r=>String(r[4])===String(y))),...new Set(W.map(r=>String(r[4]||'').trim()).filter(y=>y&&!yearBase.includes(y)))];
- let html='<p><button class="back" onclick="sums()">Back</button></p><h2>Combined Summary</h2><p class="mu">Executing Agency Rly × Year of Sanction × Physical Progress. आकड्यांवर क्लिक करून संबंधित Works पाहा.</p><div class="sc combined-table"><table><thead><tr><th>Executing Agency Rly</th><th>Year of Sanction</th>'+BL.map(x=>'<th>'+x+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+ let html='<p><button class="back" onclick="sums()">Back</button></p><h2>Combined Summary</h2><p class="mu">Executing Agency Rly × Year of Sanction × Physical Progress. आकड्यांवर क्लिक करून संबंधित Works पाहा.</p><p><button class="back" onclick="combinedExport(\'download\')">Download Excel</button> <button class="back" onclick="combinedExport(\'copy\')">Copy</button></p><p id="combinedMsg" class="mu"></p><div class="sc combined-table"><table><thead><tr><th>Executing Agency Rly</th><th>Year of Sanction</th>'+BL.map(x=>'<th>'+x+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
  const grand=Array(9).fill(0);let grandTotal=0;
  agencies.forEach(a=>{const ys=years.filter(y=>W.some(r=>r[1]===a&&String(r[4])===String(y)));const rows=ys.map(y=>{const x=W.filter(r=>r[1]===a&&String(r[4])===String(y));const counts=BL.map((_,j)=>x.filter(r=>bucket(r)===j).length);counts.forEach((v,j)=>grand[j]+=v);const total=counts.reduce((p,v)=>p+v,0);grandTotal+=total;return{y,counts,total}});const agencyCounts=BL.map((_,j)=>rows.reduce((p,z)=>p+z.counts[j],0));const agencyTotal=agencyCounts.reduce((p,v)=>p+v,0);
  rows.forEach((z,j)=>{html+='<tr>'+(j===0?'<td rowspan="'+(rows.length+1)+'"><b>'+a+'</b></td>':'')+'<td>'+z.y+'</td>'+z.counts.map((v,k)=>'<td '+(v?'class="lk" onclick="combinedWorks(\''+a+'\',\''+z.y+'\','+k+')"':'')+'>'+(v?'<u>'+n0(v)+'</u>':'–')+'</td>').join('')+'<td class="lk" onclick="combinedWorks(\''+a+'\',\''+z.y+'\',null)"><b><u>'+n0(z.total)+'</u></b></td></tr>'});

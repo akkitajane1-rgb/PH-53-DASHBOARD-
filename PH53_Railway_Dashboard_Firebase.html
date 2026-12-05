@@ -510,7 +510,7 @@ m.textContent='Copy झालं. Excel किंवा Google Sheets मध्�
 
 function printGridPDF(G,title,msg,mergeRanges=[]){let w=null;try{
  const R={};for(const k in G){const [a,b]=k.split(',').map(Number);(R[a]=R[a]||[])[b]=G[k].v}
- const rows=Object.keys(R).map(Number).sort((a,b)=>a-b).map(a=>R[a]||[]),maxCols=Math.max(1,...rows.map(r=>r.length)),spans={},skip=new Set();
+ const rowKeys=Object.keys(R).map(Number),lastRow=rowKeys.length?Math.max(...rowKeys):0,rows=Array.from({length:lastRow+1},(_,i)=>R[i]||[]),maxCols=Math.max(1,...rows.map(r=>r.length)),spans={},skip=new Set();
  mergeRanges.forEach(m=>{const er=m.er??m.e??m.r,ec=m.ec??m.c;const rs=Math.max(1,er-m.r+1),cs=Math.max(1,ec-m.c+1);spans[m.r+','+m.c]={rs,cs};for(let rr=m.r;rr<=er;rr++)for(let cc=m.c;cc<=ec;cc++)if(rr!==m.r||cc!==m.c)skip.add(rr+','+cc)});
  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  w=window.open('about:blank','_blank');if(!w||w.closed){if(msg)msg.textContent='PDF विंडो उघडली नाही. Chrome मध्ये या साइटसाठी Pop-ups परवानगी द्या आणि पुन्हा प्रयत्न करा.';return}

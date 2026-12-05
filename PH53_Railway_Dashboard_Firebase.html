@@ -324,20 +324,30 @@ function combinedExportRows(){
  const W=D.w,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
  const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
  const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES'];
- const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
+ const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
  const yearBase=D.v[1].rows||[],years=[...yearBase.filter(y=>W.some(r=>String(r[4])===String(y))),...new Set(W.map(r=>String(r[4]||'').trim()).filter(y=>y&&!yearBase.includes(y)))];
  const rows=[['Executing Agency Rly','Year of Sanction',...BL,'Total']],grand=Array(9).fill(0);let grandTotal=0;
  agencies.forEach(a=>{const ys=years.filter(y=>W.some(r=>r[1]===a&&String(r[4])===String(y)));const totals=Array(9).fill(0);let agencyTotal=0;
-  ys.forEach(y=>{const x=W.filter(r=>r[1]===a&&String(r[4])===String(y)),counts=BL.map((_,j)=>x.filter(r=>bucket(r)===j).length),total=counts.reduce((p,v)=>p+v,0);counts.forEach((v,j)=>{totals[j]+=v;grand[j]+=v});agencyTotal+=total;grandTotal+=total;rows.push([a,y,...counts,total])});
-  rows.push([a+' Total','',...totals,agencyTotal]);
+  ys.forEach((y,yi)=>{const x=W.filter(r=>r[1]===a&&String(r[4])===String(y)),counts=BL.map((_,j)=>x.filter(r=>bucket(r)===j).length),total=counts.reduce((p,v)=>p+v,0);counts.forEach((v,j)=>{totals[j]+=v;grand[j]+=v});agencyTotal+=total;grandTotal+=total;rows.push([yi===0?a:'',y,...counts,total])});
+  rows.push(['',a+' Total',...totals,agencyTotal]);
  });
- rows.push(['Grand Total','',...grand,grandTotal]);return rows;
+ rows.push(['','Grand Total',...grand,grandTotal]);return rows;
 }
 function combinedExport(mode){
- const rows=combinedExportRows(),G={};rows.forEach((row,i)=>row.forEach((v,j)=>{G[i+','+j]={v,s:i===0?2:(i===rows.length-1||/ Total$/.test(String(row[0]))?3:1)}}));
+ const rows=combinedExportRows(),G={},merges=[];let groupStart=-1;
+ rows.forEach((row,i)=>{
+  if(i>0&&row[0]){if(groupStart>=0)merges.push('A'+(groupStart+1)+':A'+i);groupStart=i}
+  row.forEach((v,j)=>{const totalRow=(/\\sTotal$/.test(String(row[1]||''))||String(row[1]||'')==='Grand Total');G[i+','+j]={v,s:i===0?2:(i===rows.length-1||totalRow?3:1)}});
+  if(i>0&&!row[0]&&String(row[1]||'').endsWith(' Total')){if(groupStart>=0){merges.push('A'+(groupStart+1)+':A'+(i+1));groupStart=-1}}
+ });
  const msg=$('#combinedMsg');
- if(mode==='copy'){cp(G,msg);return}if(mode==='pdf'){printGridPDF(G,'PH-53 Combined Summary',msg);return}
- sv('PH-53 Combined Summary.xlsx',xlsx([['Combined Summary',{G,M:[]}]]),msg);
+ if(mode==='copy'){cp(G,msg);return}
+ if(mode==='pdf'){
+  const pdfM=[];let start=-1;
+  rows.forEach((row,i)=>{if(i>0&&row[0])start=i;if(i>0&&!row[0]&&String(row[1]||'').endsWith(' Total')&&start>=0){pdfM.push({r:start,e:i,c:0});start=-1}});
+  printGridPDF(G,'PH-53 Combined Summary',msg,pdfM);return
+ }
+ sv('PH-53 Combined Summary.xlsx',xlsx([['Combined Summary',{G,M:merges}]]),msg);
 }
 function combinedSummary(){
  const W=D.w, B=[25,50,75,95,96,97,98,99], BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
@@ -498,13 +508,14 @@ async function cp(G,m){const R={};for(const k in G){const[r,c]=k.split(',').map(
 try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();if(!ok){m.textContent='Copy चालत नाही.';return}}
 m.textContent='Copy झालं. Excel किंवा Google Sheets मध्ये जाऊन paste करा.'}
 
-function printGridPDF(G,title,msg){try{
+function printGridPDF(G,title,msg,mergeRanges=[]){try{
  const R={};for(const k in G){const [a,b]=k.split(',').map(Number);(R[a]=R[a]||[])[b]=G[k].v}
- const rows=Object.keys(R).map(Number).sort((a,b)=>a-b).map(a=>R[a]||[]),maxCols=Math.max(1,...rows.map(r=>r.length));
+ const rows=Object.keys(R).map(Number).sort((a,b)=>a-b).map(a=>R[a]||[]),maxCols=Math.max(1,...rows.map(r=>r.length)),spans={},skip=new Set();
+ mergeRanges.forEach(m=>{spans[m.r+','+m.c]=m.e-m.r+1;for(let rr=m.r+1;rr<=m.e;rr++)skip.add(rr+','+m.c)});
  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const w=window.open('','_blank');if(!w){if(msg)msg.textContent='PDF साठी popup परवानगी द्या आणि पुन्हा प्रयत्न करा.';return}
- const body=rows.map((row,i)=>{const isSection=row.length===1&&maxCols>1&&i>0;if(isSection)return '<tr class="section-row"><td colspan="'+maxCols+'">'+esc(row[0])+'</td></tr>';const isTotal=row.length&&(/^(grand\s+)?total$/i.test(String(row[0]||'').trim())||/\s+total$/i.test(String(row[0]||'').trim()));return '<tr class="'+(i===0?'heading-row':isTotal?'total-row':'')+'">'+row.map((v,j)=>i===0?'<th>'+esc(v)+'</th>':'<td class="'+(j===0?'agency-cell':'number-cell')+'">'+esc(v)+'</td>').join('')+'</tr>'}).join('');
- const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Lexend",sans-serif;font-size:9pt;line-height:1.35;color:#17283d;font-variant-numeric:tabular-nums}h2{font-family:"Lexend",sans-serif;font-size:15pt;font-weight:700;text-align:center;color:#173b61;margin:0 0 5mm;letter-spacing:.2px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #9eacbc;padding:5px 6px;vertical-align:middle;overflow-wrap:anywhere}th{background:#173b61!important;color:#fff!important;font-weight:700;text-align:center;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{text-align:center}td.agency-cell{text-align:left;font-weight:500}.total-row td{font-weight:700;background:#f3ead6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-row td{font-weight:700;text-align:left;background:#e9eff5!important;color:#173b61;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}@media print{body{font-family:"Lexend",sans-serif}h2{break-after:avoid}}</style></head><body><h2>'+esc(title)+'</h2><table><tbody>'+body+'</tbody></table><script>(async function(){try{if(document.fonts&&document.fonts.load){await document.fonts.load("9pt Lexend");await document.fonts.ready}}catch(e){}setTimeout(function(){window.focus();window.print()},500)})();<\/script></body></html>';
+ const body=rows.map((row,i)=>{const isSection=row.length===1&&maxCols>1&&i>0;if(isSection)return '<tr class="section-row"><td colspan="'+maxCols+'">'+esc(row[0])+'</td></tr>';const isTotal=row.length&&(/^(grand\\s+)?total$/i.test(String(row[0]||'').trim())||/\\s+total$/i.test(String(row[0]||'').trim())||/total$/i.test(String(row[1]||'').trim()));return '<tr class="'+(i===0?'heading-row':isTotal?'total-row':'')+'">'+row.map((v,j)=>{if(skip.has(i+','+j))return '';const span=spans[i+','+j];const attrs=span?' rowspan="'+span+'"':'';return i===0?'<th>'+esc(v)+'</th>':'<td class="'+(j===0?'agency-cell':'number-cell')+'"'+attrs+'>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('');
+ const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Lexend",sans-serif;font-size:9pt;line-height:1.35;color:#17283d;font-variant-numeric:tabular-nums}h2{font-family:"Lexend",sans-serif;font-size:15pt;font-weight:700;text-align:center;color:#173b61;margin:0 0 5mm;letter-spacing:.2px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #9eacbc;padding:5px 6px;vertical-align:middle;overflow-wrap:anywhere}th{background:#173b61!important;color:#fff!important;font-weight:700;text-align:center;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{text-align:center}td.agency-cell{text-align:left;font-weight:500}.total-row td{font-weight:700;background:#f3ead6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-row td{font-weight:700;text-align:left;background:#e9eff5!important;color:#173b61;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}@media print{body{font-family:"Lexend",sans-serif}h2{break-after:avoid}}</style></head><body><h2>'+esc(title)+'</h2><table><tbody>'+body+'</tbody></table><script>(async function(){try{if(document.fonts&&document.fonts.load){await document.fonts.load("9pt Lexend");await document.fonts.ready}}catch(e){}setTimeout(function(){window.focus();window.print()},500)})();<\\/script></body></html>';
  w.document.open();w.document.write(doc);w.document.close();if(msg)msg.textContent='A4 Landscape PDF तयार करण्यासाठी Print उघडली आहे. Save as PDF निवडा.';
  }catch(e){if(msg)msg.textContent='PDF उघडता आली नाही: '+(e.message||e)}}
 async function dl(sel,fn){sv(fn||'PH-53 summaries.xlsx',xlsx(layout(sel)),$('#dm'))}

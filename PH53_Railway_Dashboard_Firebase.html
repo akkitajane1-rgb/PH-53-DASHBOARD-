@@ -498,7 +498,39 @@ async function cp(G,m){const R={};for(const k in G){const[r,c]=k.split(',').map(
 try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();if(!ok){m.textContent='Copy चालत नाही.';return}}
 m.textContent='Copy झालं. Excel किंवा Google Sheets मध्ये जाऊन paste करा.'}
 
-function printGridPDF(G,title,msg){try{const R={};for(const k in G){const [a,b]=k.split(',').map(Number);(R[a]=R[a]||[])[b]=G[k].v}const rows=Object.keys(R).map(Number).sort((a,b)=>a-b).map(a=>R[a]||[]),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),w=window.open('','_blank');if(!w){if(msg)msg.textContent='PDF साठी popup परवानगी द्या आणि पुन्हा प्रयत्न करा.';return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial,sans-serif;color:#17283d}h2{font-size:16px;color:#123b63}table{border-collapse:collapse;width:100%}th,td{border:1px solid #aab7c5;padding:5px;text-align:left;overflow-wrap:anywhere}th{background:#e8eff6}tr{page-break-inside:avoid}</style></head><body><h2>'+esc(title)+'</h2><table><tbody>'+rows.map((row,i)=>'<tr>'+row.map(v=>(i===0?'<th>':'<td>')+esc(v)+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')+'</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},350)};<\/script></body></html>');w.document.close();if(msg)msg.textContent='Print window उघडली. Destination मध्ये Save as PDF निवडा.'}catch(e){if(msg)msg.textContent='PDF उघडता आली नाही: '+(e.message||e)}}
+function printGridPDF(G,title,msg){try{
+ const R={};for(const k in G){const [a,b]=k.split(',').map(Number);(R[a]=R[a]||[])[b]=G[k].v}
+ const rows=Object.keys(R).map(Number).sort((a,b)=>a-b).map(a=>R[a]||[]),maxCols=Math.max(1,...rows.map(r=>r.length));
+ const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const w=window.open('','_blank');if(!w){if(msg)msg.textContent='PDF साठी popup परवानगी द्या आणि पुन्हा प्रयत्न करा.';return}
+ const body=rows.map((row,i)=>{
+  const isSection=row.length===1&&maxCols>1&&i>0;
+  if(isSection)return '<tr class="section-row"><td colspan="'+maxCols+'">'+esc(row[0])+'</td></tr>';
+  const isTotal=row.length&&(/^(grand\s+)?total$/i.test(String(row[0]||'').trim())||/\s+total$/i.test(String(row[0]||'').trim()));
+  return '<tr class="'+(i===0?'heading-row':isTotal?'total-row':'')+'">'+row.map((v,j)=>i===0?'<th>'+esc(v)+'</th>':'<td class="'+(j===0?'agency-cell':'number-cell')+'">'+esc(v)+'</td>').join('')+'</tr>';
+ }).join('');
+ w.document.open();
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+ @page{size:A4 landscape;margin:8mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0}
+ body{font-family:"Lexend",sans-serif;font-size:9pt;line-height:1.35;color:#17283d;font-variant-numeric:tabular-nums}
+ h2{font-family:"Lexend",sans-serif;font-size:15pt;font-weight:700;text-align:center;color:#173b61;margin:0 0 5mm;letter-spacing:.2px}
+ table{border-collapse:collapse;width:100%;table-layout:auto}
+ th,td{border:1px solid #9eacbc;padding:5px 6px;vertical-align:middle;overflow-wrap:anywhere}
+ th{background:#173b61!important;color:#fff!important;font-weight:700;text-align:center;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ td{text-align:center}
+ td.agency-cell{text-align:left;font-weight:500}
+ .total-row td{font-weight:700;background:#f3ead6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .section-row td{font-weight:700;text-align:left;background:#e9eff5!important;color:#173b61;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ tr{break-inside:avoid;page-break-inside:avoid}
+ thead{display:table-header-group}
+ @media print{body{font-family:"Lexend",sans-serif}h2{break-after:avoid}}
+ </style></head><body><h2>'+esc(title)+'</h2><table><tbody>'+body+'</tbody></table><script>
+ (async function(){try{if(document.fonts&&document.fonts.load){await document.fonts.load('9pt Lexend');await document.fonts.ready}}catch(e){}setTimeout(function(){window.focus();window.print()},500)})();
+ <\\/script></body></html>');
+ w.document.close();if(msg)msg.textContent='A4 Landscape PDF तयार करण्यासाठी Print उघडली आहे. Save as PDF निवडा.';
+ }catch(e){if(msg)msg.textContent='PDF उघडता आली नाही: '+(e.message||e)}}
 async function dl(sel,fn){sv(fn||'PH-53 summaries.xlsx',xlsx(layout(sel)),$('#dm'))}
 const dlui=()=>`<h2>Excel download</h2><p class="mu">Download करायचे summaries निवडा.</p><div id="ck">${D.v.map((v,i)=>`<label class="ck"><input type="checkbox" value="${i}"> ${v.t}</label>`).join('')}</div><p><button class="back" onclick="dsel()">Download selected (Excel)</button> <button class="back" onclick="cps()">Copy</button> <button class="back" onclick="pdfSelected()">Download PDF</button> <button class="back" onclick="document.querySelectorAll('#ck input').forEach(c=>c.checked=true)">Select all</button></p><p id="dm" class="mu"></p>`;
 function dsel(){const s=[...document.querySelectorAll('#ck input:checked')].map(c=>+c.value);if(!s.length){$('#dm').textContent='आधी किमान एक summary निवडा.';return}dl(s,s.length==1?'PH-53 '+D.v[s[0]].t.replace('×','x')+'.xlsx':'PH-53 summaries.xlsx')}

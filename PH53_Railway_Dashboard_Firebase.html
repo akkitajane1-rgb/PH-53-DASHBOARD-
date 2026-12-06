@@ -338,7 +338,7 @@ function combinedExport(mode){
  const rows=combinedExportRows(),G={},merges=[];let groupStart=-1;
  rows.forEach((row,i)=>{
   if(i>0&&row[0]){if(groupStart>=0)merges.push('A'+(groupStart+1)+':A'+i);groupStart=i}
-  row.forEach((v,j)=>{const totalRow=(/\\sTotal$/.test(String(row[1]||''))||String(row[1]||'')==='Grand Total');G[i+','+j]={v,s:i===0?2:(i===rows.length-1||totalRow?3:1)}});
+  row.forEach((v,j)=>{const totalRow=String(row[1]||'').endsWith(' Total')||String(row[1]||'')==='Grand Total';G[i+','+j]={v,s:i===0?2:(i===rows.length-1||totalRow?3:1)}});
   if(i>0&&!row[0]&&String(row[1]||'').endsWith(' Total')){if(groupStart>=0){merges.push('A'+(groupStart+1)+':A'+(i+1));groupStart=-1}}
  });
  const msg=$('#combinedMsg');

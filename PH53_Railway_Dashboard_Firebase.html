@@ -382,42 +382,37 @@ function cloudReady(){document.body.classList.add('cloud-ready');const el=docume
 // Wait for the latest Cloud data before rendering; never flash the embedded 728-work fallback.
 // Firebase cloud storage adapter: existing dashboard data/formulas remain unchanged.
 const cloudInitWatchdog=setTimeout(()=>cloudLoading('Cloud connection is taking too long. Check your internet connection and refresh the page.',true),20000);
+let CLOUD_DATA_LOADED=false;
+const firebaseConfig={apiKey:'AIzaSyCLmBJBMmhBlDzdFdboIt-fq_yIH8Wxp8U',authDomain:'ph-53-dashboard-ba9dd.firebaseapp.com',projectId:'ph-53-dashboard-ba9dd',storageBucket:'ph-53-dashboard-ba9dd.firebasestorage.app',messagingSenderId:'196941726189',appId:'1:196941726189:web:646c5530e177e173a3e7e4'};
+const restValue=v=>{if(!v||typeof v!=='object')return v;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return Number(v.integerValue);if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;if('timestampValue'in v)return v.timestampValue;if('arrayValue'in v)return(v.arrayValue.values||[]).map(restValue);if('mapValue'in v)return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,restValue(x)]));return v};
+async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+'/databases/(default)/documents/'+path.split('/').map(encodeURIComponent).join('/');const response=await fetch(url,{signal:AbortSignal.timeout(15000)});if(response.status===404)return{exists:false,data:()=>undefined};if(!response.ok)throw new Error('Cloud read failed ('+response.status+'): '+(await response.text()).slice(0,180));const raw=await response.json(),data=Object.fromEntries(Object.entries(raw.fields||{}).map(([k,v])=>[k,restValue(v)]));return{exists:true,data:()=>data}}
 (async()=>{try{
+ // Load the public dashboard data directly before waiting for Firebase SDK modules.
+ const m=await readCloudDoc('ph53/meta');
+ if(m.exists){const meta=m.data();LAST_UPDATED=meta.t||0;const parts=await Promise.all(Array.from({length:Number(meta.n)||0},(_,i)=>readCloudDoc('ph53/c'+i)));let W=[];for(const part of parts)if(part.exists)W=W.concat(JSON.parse(part.data().r));if(W.length){D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}paint();cloudReady();CLOUD_DATA_LOADED=true}else cloudLoading('No works data is available in the cloud. Please ask the Admin to save the data.',true)}else cloudLoading('No data is available in the cloud. Please ask the Admin to save the data.',true);
+ clearTimeout(cloudInitWatchdog);
+ // Firebase SDK is only needed for Admin sign-in, saving, history and live sync.
  const [appMod,authMod,fsMod]=await Promise.all([
   import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
   import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
   import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js')
  ]);
- const firebaseConfig={apiKey:'AIzaSyCLmBJBMmhBlDzdFdboIt-fq_yIH8Wxp8U',authDomain:'ph-53-dashboard-ba9dd.firebaseapp.com',projectId:'ph-53-dashboard-ba9dd',storageBucket:'ph-53-dashboard-ba9dd.firebasestorage.app',messagingSenderId:'196941726189',appId:'1:196941726189:web:646c5530e177e173a3e7e4'};
  const app=appMod.initializeApp(firebaseConfig),db=fsMod.getFirestore(app);FB_AUTH=authMod.getAuth(app);
- const restValue=v=>{if(!v||typeof v!=='object')return v;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return Number(v.integerValue);if('doubleValue'in v)return v.doubleValue;if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;if('timestampValue'in v)return v.timestampValue;if('arrayValue'in v)return(v.arrayValue.values||[]).map(restValue);if('mapValue'in v)return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,restValue(x)]));return v};
- DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return {get:async()=>{const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+'/databases/(default)/documents/'+path.split('/').map(encodeURIComponent).join('/');const response=await fetch(url,{signal:AbortSignal.timeout(15000)});if(response.status===404)return {exists:false,data:()=>undefined};if(!response.ok)throw new Error('Cloud read failed ('+response.status+'): '+(await response.text()).slice(0,180));const raw=await response.json(),data=Object.fromEntries(Object.entries(raw.fields||{}).map(([k,v])=>[k,restValue(v)]));return {exists:true,data:()=>data}},set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
+ DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return{get:()=>readCloudDoc(path),set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
  FB_READY=true;
- const m=await DB.doc('ph53/meta').get();
- if(m.exists){LAST_UPDATED=m.data().t||0;let W=[];
-  for(let i=0;i<m.data().n;i++){const c=await DB.doc('ph53/c'+i).get();if(c.exists)W=W.concat(JSON.parse(c.data().r))}
-  if(W.length){D=build(W);if(m.data().c){const cc=JSON.parse(m.data().c);if(cc.length)D.cols=cc}paint();cloudReady()}
-  else cloudLoading('No works data is available in the cloud. Please ask the Admin to save the data.',true);
- }else cloudLoading('No data is available in the cloud. Please ask the Admin to save the data.',true);
- clearTimeout(cloudInitWatchdog);
- // Live Sync: refresh connected dashboards whenever Admin saves cloud data.
  let liveSyncRun=0;
  fsMod.onSnapshot(fsMod.doc(db,'ph53/meta'),async snap=>{
   const run=++liveSyncRun;
   try{
    if(!snap.exists())return;
    const meta=snap.data();LAST_UPDATED=meta.t||0;const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();let latest=[];
-   for(let i=0;i<meta.n;i++){
-    const part=await DB.doc('ph53/c'+i).get();
-    if(part.exists)latest=latest.concat(JSON.parse(part.data().r));
-   }
+   for(let i=0;i<meta.n;i++){const part=await DB.doc('ph53/c'+i).get();if(part.exists)latest=latest.concat(JSON.parse(part.data().r))}
    if(run!==liveSyncRun||!latest.length)return;
-   D=build(latest);
-   if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}
-   paint();cloudReady();
+   D=build(latest);if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}paint();cloudReady();
   }catch(syncError){console.error('Firebase live sync failed:',syncError)}
  },syncError=>console.error('Firebase live sync listener failed:',syncError));
- }catch(e){clearTimeout(cloudInitWatchdog);console.error('Firebase init failed:',e);cloudLoading('Cloud connection is unavailable. Check your internet connection and refresh the page.',true)}})();
+ }catch(e){clearTimeout(cloudInitWatchdog);console.error('Firebase init failed:',e);if(!CLOUD_DATA_LOADED)cloudLoading('Cloud connection is unavailable. Check your internet connection and refresh the page.',true)}
+})();
 async function ensureAdmin(){
  if(!FB_READY||!FB_AUTH)throw new Error('Firebase is not connected yet. Refresh the page.');
  const ADMIN_UID='IlRmKcnXaghd3vJC4K2gmQL3oCO2';

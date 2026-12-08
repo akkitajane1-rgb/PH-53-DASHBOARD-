@@ -301,7 +301,7 @@ if(i===0){title='Agency × Progress';rows=agencyOrder([...new Set(W.map(r=>r[1])
 else if(i===1){title='Year × Agency';rows=years.filter(y=>W.some(r=>String(r[4])===String(y)));cols=agencyOrder([...new Set(W.map(r=>r[1]).filter(Boolean))]);matrix=rows.map(y=>cols.map(a=>W.filter(r=>String(r[4])===String(y)&&r[1]===a).length))}
 else if(i===2){title='State × Agency';rows=states.filter(st=>W.some(r=>r[3]===st));cols=agencyOrder([...new Set(W.map(r=>r[1]).filter(Boolean))]);matrix=rows.map(st=>cols.map(a=>W.filter(r=>r[3]===st&&r[1]===a).length))}
 else if(i===3){title='Agency-wise Summary';rows=agencyOrder([...new Set(W.map(r=>r[1]).filter(Boolean))]);cols=['Total Works','Completed','WIP','Cost (₹ Cr)'];matrix=rows.map(a=>{const x=W.filter(r=>r[1]===a);return[x.length,x.filter(r=>r[8]==='Completed').length,x.filter(r=>r[8]!=='Completed').length,x.reduce((n,r)=>n+(Number(r[6])||0),0)]})}else return;
-const totals=matrix.map((a,j)=>i===3?matrix[j][0]:a.reduce((x,y)=>x+y,0)),grand=i===3?W.length:totals.reduce((x,y)=>x+y,0),fmt=n0,cost=n=>n.toLocaleString('en-IN',{maximumFractionDigits:10});
+const totals=matrix.map((a,j)=>i===3?matrix[j][0]:a.reduce((x,y)=>x+y,0)),grand=totals.reduce((x,y)=>x+y,0),fmt=n0,cost=n=>n.toLocaleString('en-IN',{maximumFractionDigits:10});
 const rowFilter=r=>i===0?{ag:r}:i===1?{year:r}:i===2?{state:r}:{ag:r};
 const cellFilter=(r,c)=>i===0?{ag:r,bucket:cols.indexOf(c)}:i===1?{year:r,ag:c}:i===2?{state:r,ag:c}:c==='Completed'?{ag:r,status:'Completed'}:c==='WIP'?{ag:r,status:'WIP'}:{ag:r};
 const clickable=(x,f)=>x?'class="lk" onclick=\''+open(f)+'\'':'';

@@ -292,6 +292,8 @@ function sanctionPeriodReport(){S={q:'',s:'',a:[],allA:true,reportMode:true,repo
 function reportColumnsDone(){S.reportColsConfirmed=true;const d=$('#workExport')?.querySelector('details');if(d)d.open=false;renderSanctionPeriodReport()}
 function sanctionReportOpenWorks(filter){S.reportDrillFilter=filter||{};S.reportColsConfirmed=true;renderSanctionPeriodReport()}
 function setSanctionReportSummaryMode(mode){S.reportSummaryMode=mode==='c'?'c':'n';renderSanctionPeriodReport()}
+function sanctionReportSummaryExportUI(idx){return '<div class="fl" style="gap:6px;margin:12px 0"><button class="back" onclick="sanctionReportSummaryAction(\'download\','+idx+')">Download Excel</button> <button class="back" onclick="sanctionReportSummaryAction(\'copy\','+idx+')">Copy</button> <button class="back" onclick="sanctionReportSummaryAction(\'pdf\','+idx+')">Download PDF</button></div><p class="mu" id="sanctionSummaryExportMsg"></p>'}
+function sanctionReportSummaryAction(action,idx){const W=S.reportSummaryWorks||[],oldD=D;let o;try{D=build(W);o=layout([idx])[0][1]}finally{D=oldD}const title=idx===5?'Combined Summary':(D.v[idx]?.t||'Summary'),msg=$('#sanctionSummaryExportMsg');if(action==='download')sv('PH-53 '+title+'.xlsx',xlsx([['Summary',o]]),msg);else if(action==='copy')cp(o.G,msg,o.M);else if(action==='pdf')printSummaryPagesPDF([{name:title,o}], 'PH-53 '+title,msg)}
 function sanctionReportSummaryHTML(W,idx){
  const RD=build(W),v=RD.v[idx],mode=S.reportSummaryMode==='c'&&v.c?'c':'n',M=mode==='c'?v.c:v.n,fmt=mode==='c'?n2:n0,sum=a=>a.reduce((x,y)=>x+y,0),rt=M.map(sum),ct=v.cols.map((_,j)=>sum(M.map(r=>r[j]))),mx=Math.max(0,...rt),tc=!!(v.tc&&mode==='n'),e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),bucket=r=>{const B=[25,50,75,95,96,97,98,99],n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n},open=f=>' onclick=\'sanctionReportOpenWorks('+JSON.stringify(f).replace(/'/g,"\\'")+')\'';
  let html='<h3>'+e(v.t)+(mode==='c'?' (₹ crore)':'')+'</h3>';
@@ -306,14 +308,14 @@ function sanctionReportSummaryHTML(W,idx){
   html+='<div class="bars">'+v.rows.map((r,j)=>'<div class="br '+(rt[j]===mx?'mx':'')+'"><span>'+e(r)+'</span><div class="tr"><i style="width:'+(mx?rt[j]/mx*100:0)+'%"></i></div><b>'+fmt(rt[j])+'</b></div>').join('')+'</div><div class="sc"><table><thead><tr><th>'+e(v.th)+'</th>'+v.cols.map(c=>'<th>'+e(c)+'</th>').join('')+'<th>Total</th>'+(tc?'<th>Cost</th>':'')+'</tr></thead><tbody>'+M.map((row,j)=>'<tr><td>'+e(v.rows[j])+'</td>'+row.map(x=>'<td class="'+(x?'lk':'z')+'">'+(x?fmt(x):'–')+'</td>').join('')+'<td><b>'+fmt(rt[j])+'</b></td>'+(tc?'<td>'+n2(v.tc[j])+'</td>':'')+'</tr>').join('')+'</tbody><tfoot><tr><td>Total</td>'+ct.map(x=>'<td>'+fmt(x)+'</td>').join('')+'<td>'+fmt(sum(rt))+'</td>'+(tc?'<td>'+n2(sum(v.tc))+'</td>':'')+'</tr></tfoot></table></div>';
   if(idx===4){const oldD=D;D=RD;let extra=blk(v,idx);D=oldD;extra=extra.replace(/ onclick='summaryOpen\([^']*\)'/g,'');html+=extra}
  }
- html+='<p class="mu">'+n0(W.length)+' works included in this summary.</p>';return html
+ html+=sanctionReportSummaryExportUI(idx);html+='<p class="mu">'+n0(W.length)+' works included in this summary.</p>';return html
 }
 function sanctionReportCombinedHTML(W){
  const oldD=D;D=build(W);const rows=combinedExportRows();D=oldD;
  const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  let html='<h3>Combined Summary</h3><div class="sc combined-table"><table><thead><tr>'+rows[0].map(x=>'<th>'+e(x)+'</th>').join('')+'</tr></thead><tbody>',activeAgency='';
  rows.slice(1,-1).forEach(row=>{const isTotal=String(row[1]||'').endsWith(' Total');if(row[0])activeAgency=row[0];const agency=isTotal?String(row[1]).replace(/ Total$/,''):activeAgency,year=isTotal?'':row[1];html+='<tr>'+row.map((x,j)=>{if(j===0&&x)return '<td class="lk" onclick="sanctionReportOpenWorks('+JSON.stringify({ag:x}).replace(/"/g,'&quot;')+')">'+e(x)+'</td>';if(j===0)return '<td></td>';if(j===1)return '<td>'+e(x)+'</td>';if(j>=2&&j<=10&&agency){const k=j-2;return '<td class="'+(x?'lk':'z')+'" '+(x?'onclick="sanctionReportOpenWorks('+JSON.stringify({ag:agency,year:year||null,bucket:k}).replace(/"/g,'&quot;')+')"' : '')+'>'+(x?e(x):'–')+'</td>'}if(j===11&&agency&&x)return '<td class="lk" onclick="sanctionReportOpenWorks('+JSON.stringify({ag:agency,year:year||null}).replace(/"/g,'&quot;')+')"><b>'+e(x)+'</b></td>';return '<td>'+(x===''?'':e(x))+'</td>'}).join('')+'</tr>';if(isTotal)activeAgency=''});
- html+='</tbody><tfoot><tr>'+rows[rows.length-1].map(x=>'<td><b>'+e(x)+'</b></td>').join('')+'</tr></tfoot></table></div><p class="mu">'+n0(W.length)+' works included in Combined Summary.</p>';return html
+ html+='</tbody><tfoot><tr>'+rows[rows.length-1].map(x=>'<td><b>'+e(x)+'</b></td>').join('')+'</tr></tfoot></table></div>';html+=sanctionReportSummaryExportUI(5);html+='<p class="mu">'+n0(W.length)+' works included in Combined Summary.</p>';return html
 }
 function renderSanctionPeriodReport(){
  const root=$('#sanctionReportResult');if(!root)return;const from=S.fromMonth||'',to=S.toMonth||'';
@@ -321,7 +323,7 @@ function renderSanctionPeriodReport(){
  if(from>to){S.W=[];root.innerHTML='<p class="mu">Invalid date range: From Month/Year must not be later than To Month/Year.</p>';return}
  const W=D.w.filter(r=>{const m=sanctionMonth(r);return !!m&&m>=from&&m<=to&&(S.allA||!S.a.length||S.a.includes(r[1]))});S.W=W;
  const total=W.length,done=W.filter(r=>r[8]==='Completed').length,cost=W.reduce((a,r)=>a+(Number(r[6])||0),0),cols=wCols(),selected=cols.filter(x=>(S.exportCols||cols.map(y=>y.k)).includes(x.k)),drill=S.reportDrillFilter,viewW=drill?W.filter(r=>(drill.ag==null||r[1]===drill.ag)&&(drill.year==null||String(r[4])===String(drill.year))&&(drill.state==null||r[3]===drill.state)&&(drill.bucket==null||(()=>{const B=[25,50,75,95,96,97,98,99],n=B.findIndex(x=>Number(r[7])<=x);return(n<0?8:n)===drill.bucket})())):W,V=viewW.slice(0,S.limit||100),e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- S.W=viewW;
+ S.W=viewW;S.reportSummaryWorks=W;
  let html='<p class="mu">'+e(from)+' to '+e(to)+' | '+(S.allA?'All Executing Agencies':e(S.a.join(', ')))+'</p><p class="mu">'+n0(total)+' works: '+n0(done)+' Completed, '+n0(total-done)+' WIP, ₹ '+n2(cost)+' crore</p>';
  if(drill)html+='<p class="mu">Summary selection: '+e([drill.ag,drill.year,drill.state].filter(Boolean).join(' | '))+' <button class="back" onclick="S.reportDrillFilter=null;S.limit=100;renderSanctionPeriodReport()">Back to all period works</button></p>';
  if(!S.reportColsConfirmed)html+='<p class="mu">Select the required columns using checkboxes, then click Done to open the Works List.</p>';

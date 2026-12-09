@@ -1,4 +1,4 @@
-const CACHE_NAME = "ph53-dashboard-v115";
+const CACHE_NAME = "ph53-dashboard-v116";
 
 const FILES_TO_CACHE = [
   "./",

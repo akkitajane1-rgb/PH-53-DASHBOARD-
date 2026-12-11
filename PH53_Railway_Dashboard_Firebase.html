@@ -743,7 +743,7 @@ function renderExistingRows(){
    '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
    '<div class="existing-work-actions"><button type="button" class="back" data-existing-action="edit" data-existing-index="'+x.i+'">Edit</button><button type="button" class="back existing-delete-btn" data-existing-action="delete" data-existing-index="'+x.i+'">Delete</button></div></div>';
  }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
- if(shown.length<matches.length)rowsBox.innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
+ if(shown.length<matches.length)$('#existingWorkRows').innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
 }
 function showMoreExistingWorks(){EDIT_STATE.shown+=100;renderExistingRows()}
 async function verifyExistingAdmin(adminId,password){

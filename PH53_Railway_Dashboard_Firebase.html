@@ -801,7 +801,7 @@ function renderExistingEditor(index,signOut){
   const signOutFn=EDIT_SIGNOUT;EDIT_SIGNOUT=null;
   const btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent='Saving changes...';
   try{await persistExistingChange(index,JSON.stringify(row),EDIT_STATE.t,updated,'edit',signOutFn)}
-  catch(err){msg.textContent='Save failed: '+(err.message||err);btn.disabled=false;EDIT_SIGNOUT=signOutFn}
+  catch(err){try{await signOutFn()}catch(e){}EDIT_SIGNOUT=null;await editExistingData('Save failed: '+(err.message||err)+'. Please select the work again and verify Admin before retrying.')}
  };
  $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
 }

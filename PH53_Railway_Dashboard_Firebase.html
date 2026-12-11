@@ -743,13 +743,6 @@ function renderExistingRows(){
    '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
    '<div class="existing-work-actions"><button type="button" class="back" data-existing-action="edit" data-existing-index="'+x.i+'">Edit</button><button type="button" class="back existing-delete-btn" data-existing-action="delete" data-existing-index="'+x.i+'">Delete</button></div></div>';
  }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
- const rowsBox=$('#existingWorkRows');
- rowsBox.querySelectorAll('[data-existing-action]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-   try{existingAdminGate(btn.dataset.existingAction,Number(btn.dataset.existingIndex))}
-   catch(err){const notice=$('#existingWorkNotice');if(notice)notice.textContent='Could not open Admin Verification: '+(err.message||err)}
-  });
- });
  if(shown.length<matches.length)rowsBox.innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
 }
 function showMoreExistingWorks(){EDIT_STATE.shown+=100;renderExistingRows()}
@@ -783,6 +776,24 @@ function existingAdminGate(action,index){
  };
 }
 window.existingAdminGate=existingAdminGate;
+if(!window.__ph53ExistingActionListener){
+ window.__ph53ExistingActionListener=true;
+ document.addEventListener('click',function(ev){
+  const btn=ev.target&&ev.target.closest?ev.target.closest('[data-existing-action]'):null;
+  if(!btn)return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  try{
+   const action=btn.getAttribute('data-existing-action');
+   const index=Number(btn.getAttribute('data-existing-index'));
+   existingAdminGate(action,index);
+  }catch(err){
+   const notice=document.getElementById('existingWorkNotice');
+   if(notice)notice.textContent='Edit/Delete error: '+(err&&err.message?err.message:String(err));
+   else alert('Edit/Delete error: '+(err&&err.message?err.message:String(err)));
+  }
+ },true);
+}
 
 function renderExistingEditor(index,signOut){
  const row=EDIT_STATE.rows[index];if(!row){signOut();return}

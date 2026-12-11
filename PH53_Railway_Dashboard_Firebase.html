@@ -492,7 +492,43 @@ async function ensureAdmin(){
  if(result.user.uid!==ADMIN_UID){await signOut(FB_AUTH);throw new Error('This is not an Admin account. Please use the authorized Admin login.');}
  return result.user;
 }
-async function save(W,previousW,previousCols,currentCols){if(!DB||!FB_READY)return 'Firebase is not connected. Refresh the page and try again.';try{const splitRows=rows=>{const out=[];let cur=[],sz=0;for(const r of rows){const l=JSON.stringify(r).length;if(sz+l>120000&&cur.length){out.push(cur);cur=[];sz=0}cur.push(r);sz+=l}if(cur.length)out.push(cur);return out};const ch=splitRows(W),n=ch.length,updatedAt=Date.now(),prior=await DB.doc('ph53/meta').get();if(prior.exists){const pm=prior.data(),pn=Number(pm.n)||0;if(pn>0){if(!Array.isArray(previousW)||!previousW.length)throw new Error('Previous dashboard data is unavailable. Current cloud data was not changed.');const oldChunks=splitRows(previousW),hid=String(updatedAt);let historyBytes=0;for(let i=0;i<oldChunks.length;i++){const raw=JSON.stringify(oldChunks[i]);historyBytes+=new TextEncoder().encode(raw).length;await DB.doc('ph53/meta/history/'+hid+'/chunks/'+i).set({r:raw})}await DB.doc('ph53/meta/history/'+hid).set({t:updatedAt,n:oldChunks.length,c:JSON.stringify(previousCols||[]),w:previousW.length,b:historyBytes})}}for(let i=0;i<n;i++)await DB.doc('ph53/c'+i).set({r:JSON.stringify(ch[i])});await DB.doc('ph53/meta').set({n,t:updatedAt,c:JSON.stringify(currentCols||[])});LAST_UPDATED=updatedAt;const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();return 'Data saved to the cloud. Previous dashboard data has been saved to Update History.'}catch(e){return 'Cloud save failed: '+(e.message||e.code)}}
+async function save(W,previousW,previousCols,currentCols){
+ if(!DB||!FB_READY)return 'Firebase is not connected. Refresh the page and try again.';
+ try{
+  const splitRows=rows=>{const out=[];let cur=[],sz=0;for(const r of rows){const l=JSON.stringify(r).length;if(sz+l>120000&&cur.length){out.push(cur);cur=[];sz=0}cur.push(r);sz+=l}if(cur.length)out.push(cur);return out};
+  const ch=splitRows(W),n=ch.length,updatedAt=Date.now(),prior=await DB.doc('ph53/meta').get();
+  if(prior.exists){
+   const pm=prior.data(),pn=Number(pm.n)||0;
+   if(pn>0){
+    // Always archive the actual current Cloud data, never the possibly stale page copy.
+    let cloudPreviousW=[];
+    for(let i=0;i<pn;i++){
+     const oldPart=await DB.doc('ph53/c'+i).get();
+     if(!oldPart.exists)throw new Error('Previous cloud data chunk '+i+' is missing. Current data was not changed.');
+     const raw=oldPart.data().r;
+     if(typeof raw!=='string')throw new Error('Previous cloud data chunk '+i+' is invalid. Current data was not changed.');
+     const parsed=JSON.parse(raw);
+     if(!Array.isArray(parsed))throw new Error('Previous cloud data chunk '+i+' is invalid. Current data was not changed.');
+     cloudPreviousW=cloudPreviousW.concat(parsed);
+    }
+    if(!cloudPreviousW.length)throw new Error('Previous cloud data is empty. Current data was not changed.');
+    const oldChunks=splitRows(cloudPreviousW),hid=String(updatedAt);
+    let historyBytes=0;
+    for(let i=0;i<oldChunks.length;i++){
+     const raw=JSON.stringify(oldChunks[i]);
+     historyBytes+=new TextEncoder().encode(raw).length;
+     await DB.doc('ph53/meta/history/'+hid+'/chunks/'+i).set({r:raw});
+    }
+    await DB.doc('ph53/meta/history/'+hid).set({t:updatedAt,n:oldChunks.length,c:pm.c||'[]',w:cloudPreviousW.length,b:historyBytes});
+   }
+  }
+  for(let i=0;i<n;i++)await DB.doc('ph53/c'+i).set({r:JSON.stringify(ch[i])});
+  await DB.doc('ph53/meta').set({n,t:updatedAt,c:JSON.stringify(currentCols||[])});
+  LAST_UPDATED=updatedAt;
+  const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();
+  return 'Data saved to the cloud. Previous cloud data has been saved to Update History.';
+ }catch(e){return 'Cloud save failed: '+(e.message||e.code)}
+}
 const crcT=(()=>{const a=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;a[n]=c>>>0}return a})();
 const crc=b=>{let c=-1;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
 function zip(files){const E=new TextEncoder(),P=[],C=[],u2=n=>[n&255,n>>8&255],u4=n=>[n&255,n>>8&255,n>>16&255,n>>>24];let o=0;

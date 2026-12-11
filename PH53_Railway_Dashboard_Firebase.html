@@ -741,11 +741,21 @@ function renderExistingRows(){
   const meta=[r[1],r[2],r[3]].filter(Boolean).join(' · ');
   return '<div class="card existing-work-card"><div><b>'+editEsc(r[0]||'(No work name)')+'</b></div>'+
    '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
-   '<div class="existing-work-actions"><button class="back" onclick="existingAdminGate(&quot;edit&quot;,'+x.i+')">Edit</button><button class="back existing-delete-btn" onclick="existingAdminGate(&quot;delete&quot;,'+x.i+')">Delete</button></div></div>';
+   '<div class="existing-work-actions"><button type="button" class="back" data-existing-action="edit" data-existing-index="'+x.i+'">Edit</button><button type="button" class="back existing-delete-btn" data-existing-action="delete" data-existing-index="'+x.i+'">Delete</button></div></div>';
  }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
  if(shown.length<matches.length)$('#existingWorkRows').innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
 }
 function showMoreExistingWorks(){EDIT_STATE.shown+=100;renderExistingRows()}
+if(!window.__ph53ExistingWorkClickBound){
+ window.__ph53ExistingWorkClickBound=true;
+ document.addEventListener('click',function(e){
+  const b=e.target.closest('[data-existing-action]');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const action=b.getAttribute('data-existing-action'),index=Number(b.getAttribute('data-existing-index'));
+  if(Number.isInteger(index)&&index>=0)existingAdminGate(action,index);
+ });
+}
 async function verifyExistingAdmin(adminId,password){
  if(!FB_READY||!FB_AUTH)throw new Error('Firebase is not connected. Refresh the page.');
  const ADMIN_UID='IlRmKcnXaghd3vJC4K2gmQL3oCO2';

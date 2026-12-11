@@ -741,7 +741,7 @@ function renderExistingRows(){
   const meta=[r[1],r[2],r[3]].filter(Boolean).join(' · ');
   return '<div class="card existing-work-card"><div><b>'+editEsc(r[0]||'(No work name)')+'</b></div>'+
    '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
-   '<div class="existing-work-actions"><button type="button" class="back" onclick="existingAdminGate(\'edit\','+x.i+')">Edit</button><button type="button" class="back existing-delete-btn" onclick="existingAdminGate(\'delete\','+x.i+')">Delete</button></div></div>';
+   '<div class="existing-work-actions"><button type="button" class="back" onclick="window.existingAdminGate(\'edit\','+x.i+')">Edit</button><button type="button" class="back existing-delete-btn" onclick="window.existingAdminGate(\'delete\','+x.i+')">Delete</button></div></div>';
  }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
  if(shown.length<matches.length)$('#existingWorkRows').innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
 }
@@ -775,6 +775,8 @@ function existingAdminGate(action,index){
   }catch(err){msg.textContent='Verification failed: '+(err.message||err);btn.disabled=false}
  };
 }
+window.existingAdminGate=existingAdminGate;
+
 function renderExistingEditor(index,signOut){
  const row=EDIT_STATE.rows[index];if(!row){signOut();return}
  EDIT_SIGNOUT=signOut;

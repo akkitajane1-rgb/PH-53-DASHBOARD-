@@ -743,6 +743,17 @@ function renderExistingRows(){
    '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
    '<div class="existing-work-actions"><button type="button" class="back" data-existing-action="edit" data-existing-index="'+x.i+'">Edit</button><button type="button" class="back existing-delete-btn" data-existing-action="delete" data-existing-index="'+x.i+'">Delete</button></div></div>';
  }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
+ document.querySelectorAll('#existingWorkRows [data-existing-action]').forEach(btn=>{
+  btn.onclick=function(ev){
+   ev.preventDefault();
+   const action=btn.getAttribute('data-existing-action');
+   const index=Number(btn.getAttribute('data-existing-index'));
+   const notice=document.getElementById('existingWorkNotice');
+   if(notice)notice.textContent='Diagnostic: '+action.toUpperCase()+' click received for record '+(index+1)+'. Opening Admin verification...';
+   try{existingAdminGate(action,index)}
+   catch(err){if(notice)notice.textContent='Diagnostic error: '+(err&&err.message?err.message:String(err));}
+  };
+ });
  if(shown.length<matches.length)$('#existingWorkRows').innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
 }
 function showMoreExistingWorks(){EDIT_STATE.shown+=100;renderExistingRows()}
@@ -776,21 +787,6 @@ function existingAdminGate(action,index){
  };
 }
 window.existingAdminGate=existingAdminGate;
-window.addEventListener('click',function(ev){
- const target=ev.target;
- const btn=target&&target.closest?target.closest('[data-existing-action]'):null;
- if(!btn)return;
- ev.preventDefault();
- try{
-  const action=btn.getAttribute('data-existing-action');
-  const index=Number(btn.getAttribute('data-existing-index'));
-  existingAdminGate(action,index);
- }catch(err){
-  const notice=document.getElementById('existingWorkNotice');
-  if(notice)notice.textContent='Edit/Delete error: '+(err&&err.message?err.message:String(err));
-  else alert('Edit/Delete error: '+(err&&err.message?err.message:String(err)));
- }
-},true);
 
 function renderExistingEditor(index,signOut){
  const row=EDIT_STATE.rows[index];if(!row){signOut();return}

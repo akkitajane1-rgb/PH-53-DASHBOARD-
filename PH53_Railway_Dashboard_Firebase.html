@@ -256,6 +256,22 @@ body:not(.cloud-ready) main>section,body:not(.cloud-ready) .ft{display:none!impo
 @keyframes ph53spin{to{transform:rotate(360deg)}}
 .back.history-export-btn,.back.history-export-btn:hover,.back.history-export-btn:focus{background:#fff!important;background-color:#fff!important;color:#17283d!important;border:1px solid #d8e0e9!important;box-shadow:none!important;-webkit-text-fill-color:#17283d!important}\n.multiPick{position:relative;flex:1 1 100%;min-width:0}.multiPick summary{list-style:none;cursor:pointer;padding:8px 34px 8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;min-height:42px;overflow-wrap:anywhere;position:relative}.multiPick summary::-webkit-details-marker{display:none}.multiPick summary:after{content:"▾";position:absolute;right:12px;top:8px;color:var(--mut)}.multiPick[open] summary{border-color:var(--gold);border-radius:8px 8px 0 0}.multiPickMenu{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:240px;overflow:auto;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 10px 22px #102b5022}.multiPickMenu label{display:flex;align-items:center;gap:9px;padding:7px 2px;color:var(--ink);font-size:14px}.multiPickMenu input{width:17px;height:17px;accent-color:var(--blue)}\n.exportPick>summary::-webkit-details-marker{display:none}.exportPick[open]>summary{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 18%,transparent)}.exportMenu .ck{margin:7px 0;min-width:190px}.exportMenu input{accent-color:var(--blue)}
  .sanction-summary-select{display:block;width:100%;max-width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
+
+.ph53-modal{position:fixed;inset:0;z-index:10000;background:rgba(5,17,34,.58);display:flex;align-items:center;justify-content:center;padding:16px}
+.ph53-modal-card{position:relative;width:min(100%,430px);max-height:90vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 18px 48px #0004}
+.ph53-modal-card h3{margin:0 38px 8px 0;font:700 22px var(--cond)}
+.ph53-modal-close{position:absolute;right:14px;top:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;width:34px;height:34px;font-size:23px;cursor:pointer}
+.ph53-modal-card form{display:grid;gap:12px}
+.ph53-modal-card label,.existing-edit-grid label{display:grid;gap:5px;font-size:13px;font-weight:650;color:var(--ink)}
+.ph53-modal-card input,.existing-edit-grid input{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);font:inherit}
+.ph53-modal-card input:focus,.existing-edit-grid input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.existing-work-card{margin:9px 0;padding:13px}
+.existing-work-card p{margin:6px 0 10px;font-size:12px}
+.existing-work-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.existing-delete-btn{color:#b42332;border-color:#e4b9bd}
+.existing-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.existing-edit-grid{grid-template-columns:1fr}.ph53-modal-card{padding:18px}}
+
 </style><style>.works-list-scroll .wl.no-sn th:first-child,.works-list-scroll .wl.no-sn td:first-child{width:auto;min-width:120px;max-width:280px;padding-left:8px;padding-right:8px;text-align:left}</style></head><body>
 <header><div class="lamps"><i></i><i></i><i></i></div><div class="brandline" style="color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 4px #000,0 0 6px #000;font-family:'Barlow Condensed','Arial Narrow',Impact,system-ui,sans-serif!important;font-weight:400!important;-webkit-text-stroke:0">WESTERN RAILWAY</div><div class="board" id="hm" role="button" tabindex="0" title="Home">PH-53</div><p>PASSENGER AMENITIES · WORKS MONITORING DASHBOARD</p><div class="rail"></div></header>
 <main>
@@ -661,8 +677,162 @@ const rn=j=>T(cj.map(c=>v.n[j][c])),rc=j=>T(cj.map(c=>v.c[j][c]));
 return`<h2>${t}</h2><div class="sc"><table><thead><tr><th rowspan="2">Division</th>${cj.map(c=>`<th colspan="2">${v.cols[c]}</th>`).join('')}<th colspan="2">Total</th></tr><tr>${'<th>Name of Works</th><th>Cost</th>'.repeat(cj.length+1)}</tr></thead><tbody>${ri.map(j=>`<tr><td class="lk" onclick="wk(${i},${j})">${v.rows[j]}</td>${cj.map(c=>cl(v.n[j][c],v.c[j][c],{div:v.rows[j],state:v.cols[c]})).join('')}${cl(rn(j),rc(j),{div:v.rows[j],states:cj.map(c=>v.cols[c])})}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${cj.map(c=>cl(T(ri.map(j=>v.n[j][c])),T(ri.map(j=>v.c[j][c])),{state:v.cols[c]})).join('')}${cl(T(ri.map(rn)),T(ri.map(rc)),{states:cj.map(c=>v.cols[c])})}</tr></tfoot></table></div>`}).join('')}
 
 function updateStamp(){if(!LAST_UPDATED)return 'Data updated on: Not available';return 'Data updated on '+new Date(LAST_UPDATED).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});}
-function upd(){$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Update data</h2><p id="lastUpdated" class="mu">${updateStamp()}</p><div class="fl"><select id="um"><option value="r">Replace all data</option><option value="a">Add to current data</option></select><input type="file" id="uf" accept=".xlsx"></div><p id="um2" class="mu"></p><hr><h2>Update History</h2><p class="mu">Complete data and summaries after each successful update.</p><p><button class="back" onclick="historyList()">View Update History</button></p><p id="historyMsg" class="mu"></p>`;
-$('#uf').onchange=e=>doUpd(e.target.files[0]);$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
+function upd(){
+$('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Update data</h2><p id="lastUpdated" class="mu">'+updateStamp()+'</p>'+
+'<div class="card"><h3>1. Update Data</h3><p class="mu">Upload a new Excel file to replace all data or add to current data.</p><div class="fl"><select id="um"><option value="r">Replace all data</option><option value="a">Add to current data</option></select><input type="file" id="uf" accept=".xlsx"></div><p id="um2" class="mu"></p></div>'+
+'<div class="card"><h3>2. Update Existing Data</h3><p class="mu">Search, edit or delete individual works without uploading the complete Excel file.</p><button class="back" onclick="editExistingData()">Update Existing Data</button></div>'+
+'<div class="card"><h3>3. Update History</h3><p class="mu">Complete data and summaries after each successful update.</p><button class="back" onclick="historyList()">View Update History</button><p id="historyMsg" class="mu"></p></div>';
+$('#uf').onchange=e=>doUpd(e.target.files[0]);$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)
+}
+
+let EDIT_STATE={rows:[],cols:[],t:0,query:'',shown:100,notice:''};
+let EDIT_SIGNOUT=null;
+function editEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function readExistingCloud(){
+ if(!DB||!FB_READY)throw new Error('Firebase is not connected. Please refresh the page.');
+ const md=await DB.doc('ph53/meta').get();
+ if(!md.exists)throw new Error('No current cloud data was found.');
+ const meta=md.data(),n=Number(meta.n)||0;
+ if(n<1)throw new Error('No current works are available in the cloud.');
+ const parts=await Promise.all(Array.from({length:n},(_,i)=>DB.doc('ph53/c'+i).get()));
+ let rows=[];
+ for(let i=0;i<parts.length;i++){
+  if(!parts[i].exists)throw new Error('Cloud data chunk '+i+' is missing. No changes were made.');
+  const raw=parts[i].data().r;
+  if(typeof raw!=='string')throw new Error('Cloud data chunk '+i+' is invalid. No changes were made.');
+  const parsed=JSON.parse(raw);
+  if(!Array.isArray(parsed))throw new Error('Cloud data chunk '+i+' is invalid. No changes were made.');
+  rows=rows.concat(parsed);
+ }
+ if(!rows.length)throw new Error('The current cloud data is empty.');
+ let cols=[];try{cols=meta.c?JSON.parse(meta.c):[]}catch(e){throw new Error('Cloud column information is invalid. No changes were made.')}
+ return{rows:rows,cols:Array.isArray(cols)?cols:[],t:Number(meta.t)||0};
+}
+async function editExistingData(note){
+ try{
+  const cloud=await readExistingCloud();
+  EDIT_STATE={rows:cloud.rows,cols:cloud.cols,t:cloud.t,query:'',shown:100,notice:note||''};
+  renderExistingData();
+ }catch(e){
+  $('#dt').innerHTML='<p><button class="back" onclick="upd()">Back</button></p><h2>Update Existing Data</h2><p class="mu">Could not load current data: '+editEsc(e.message||e)+'</p>';
+ }
+}
+function renderExistingData(){
+ const total=EDIT_STATE.rows.length;
+ $('#dt').innerHTML='<p><button class="back" onclick="upd()">Back</button></p><h2>Update Existing Data</h2>'+
+ '<p class="mu">Current cloud data: <b>'+total.toLocaleString('en-IN')+' works</b></p>'+
+ '<div class="fl"><input id="existingWorkSearch" type="search" placeholder="Search Work Name / Work ID / Station / Agency"></div>'+
+ '<p id="existingWorkNotice" class="mu">'+editEsc(EDIT_STATE.notice)+'</p><div id="existingWorkCount" class="mu"></div><div id="existingWorkRows"></div>';
+ $('#existingWorkSearch').oninput=e=>{EDIT_STATE.query=e.target.value.toLowerCase().trim();EDIT_STATE.shown=100;renderExistingRows()};
+ renderExistingRows();$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
+}
+function renderExistingRows(){
+ const q=EDIT_STATE.query,rows=EDIT_STATE.rows;
+ const matches=rows.map((r,i)=>({r:r,i:i})).filter(x=>{
+  if(!q)return true;
+  const extras=x.r[9]&&typeof x.r[9]==='object'?Object.entries(x.r[9]).flatMap(([k,v])=>[k,v]):[];
+  return [x.r[0],x.r[1],x.r[2],x.r[3],x.r[4],x.r[5],...extras].join(' ').toLowerCase().includes(q);
+ });
+ const shown=matches.slice(0,EDIT_STATE.shown);
+ $('#existingWorkCount').textContent='Found '+matches.length.toLocaleString('en-IN')+' works. Showing '+shown.length.toLocaleString('en-IN')+'.';
+ $('#existingWorkRows').innerHTML=shown.length?shown.map(x=>{
+  const r=x.r,extra=r[9]&&typeof r[9]==='object'?r[9]:{};
+  const ids=Object.entries(extra).filter(([k])=>/(work.?id|work.?no|id.?work|work.?number)/i.test(k)).map(([k,v])=>k+': '+v);
+  const meta=[r[1],r[2],r[3]].filter(Boolean).join(' · ');
+  return '<div class="card existing-work-card"><div><b>'+editEsc(r[0]||'(No work name)')+'</b></div>'+
+   '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
+   '<div class="existing-work-actions"><button class="back" onclick="existingAdminGate(&quot;edit&quot;,'+x.i+')">Edit</button><button class="back existing-delete-btn" onclick="existingAdminGate(&quot;delete&quot;,'+x.i+')">Delete</button></div></div>';
+ }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
+ if(shown.length<matches.length)$('#existingWorkRows').innerHTML+='<p><button class="back" onclick="showMoreExistingWorks()">Show 100 more works</button></p>';
+}
+function showMoreExistingWorks(){EDIT_STATE.shown+=100;renderExistingRows()}
+async function verifyExistingAdmin(adminId,password){
+ if(!FB_READY||!FB_AUTH)throw new Error('Firebase is not connected. Refresh the page.');
+ const ADMIN_UID='IlRmKcnXaghd3vJC4K2gmQL3oCO2';
+ const {signInWithEmailAndPassword,signOut}=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+ try{if(FB_AUTH.authStateReady)await FB_AUTH.authStateReady()}catch(e){}
+ if(FB_AUTH.currentUser)await signOut(FB_AUTH);
+ const result=await signInWithEmailAndPassword(FB_AUTH,adminId.trim(),password);
+ if(result.user.uid!==ADMIN_UID){await signOut(FB_AUTH);throw new Error('This account does not have Admin permission.')}
+ return async()=>{if(FB_AUTH.currentUser)await signOut(FB_AUTH)};
+}
+function existingAdminGate(action,index){
+ if(!EDIT_STATE.rows[index])return;
+ const modal=document.createElement('div');modal.id='existingAdminModal';modal.className='ph53-modal';
+ modal.innerHTML='<div class="ph53-modal-card"><button type="button" class="ph53-modal-close" id="existingAdminClose" aria-label="Close">×</button><h3>Admin Verification</h3><p class="mu">'+(action==='edit'?'Verify Admin access to edit this work.':'Verify Admin access to delete this work.')+'</p><form id="existingAdminForm"><label>Admin ID (Email)<input id="existingAdminId" type="email" autocomplete="username" required></label><label>Password<input id="existingAdminPassword" type="password" autocomplete="current-password" required></label><button class="back" type="submit" id="existingAdminSubmit">Verify & Continue</button><p id="existingAdminError" class="mu" role="alert"></p></form></div>';
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();
+ $('#existingAdminClose').onclick=close;
+ modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ $('#existingAdminForm').onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$('#existingAdminSubmit'),msg=$('#existingAdminError'),id=$('#existingAdminId').value,pw=$('#existingAdminPassword').value;
+  btn.disabled=true;msg.textContent='Verifying Admin...';
+  try{
+   const signOut=await verifyExistingAdmin(id,pw);close();
+   if(action==='edit')renderExistingEditor(index,signOut);
+   else await deleteExistingWork(index,signOut);
+  }catch(err){msg.textContent='Verification failed: '+(err.message||err);btn.disabled=false}
+ };
+}
+function renderExistingEditor(index,signOut){
+ const row=EDIT_STATE.rows[index];if(!row){signOut();return}
+ EDIT_SIGNOUT=signOut;
+ const extras=Array.from(new Set([...(EDIT_STATE.cols||[]),...Object.keys(row[9]||{})])).filter(k=>!/^sn$/i.test(k)&&!/^status$/i.test(k));
+ const main=[
+  ['0','Name of Work',row[0],'text'],['1','Executing Agency',row[1],'text'],['2','Division',row[2],'text'],['3','State',row[3],'text'],
+  ['4','Year of Sanction',row[4],'text'],['5','PB Item',row[5],'text'],['6','Current Cost (₹ crore)',row[6],'number'],['7','Physical Progress (%)',row[7],'number']
+ ];
+ $('#dt').innerHTML='<p><button class="back" onclick="cancelExistingEdit()">Back</button></p><h2>Edit Existing Work</h2><p class="mu">Record '+(index+1)+' · Changes will apply only to this work.</p>'+
+ '<form id="existingEditForm" class="card"><div class="existing-edit-grid">'+main.map(f=>'<label>'+f[1]+'<input data-main="'+f[0]+'" type="'+f[3]+'" '+(f[3]==='number'?'step="any"':'')+' value="'+editEsc(f[2])+'" required></label>').join('')+
+ '<label>Status (calculated from Progress)<input value="'+editEsc(Number(row[7])>=100?'Completed':'WIP')+'" readonly></label>'+
+ extras.map(k=>'<label>'+editEsc(k)+'<input data-extra-key="'+editEsc(k)+'" type="text" value="'+editEsc((row[9]||{})[k]??'')+'"></label>').join('')+
+ '</div><p class="mu">Status is automatically set to Completed when progress is 100%; otherwise it is WIP.</p><div class="existing-work-actions"><button type="button" class="back" onclick="cancelExistingEdit()">Cancel</button><button type="submit" class="back">Save Changes</button></div><p id="existingEditMsg" class="mu"></p></form>';
+ $('#existingEditForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget,msg=$('#existingEditMsg');
+  const values={};form.querySelectorAll('[data-main]').forEach(el=>values[el.dataset.main]=el.value);
+  const cost=Number(values['6']),progress=Number(values['7']);
+  if(!Number.isFinite(cost)||cost<0){msg.textContent='Please enter a valid non-negative Cost.';return}
+  if(!Number.isFinite(progress)||progress<0||progress>100){msg.textContent='Progress must be between 0 and 100.';return}
+  const updated=JSON.parse(JSON.stringify(row));for(let i=0;i<=5;i++)updated[i]=values[String(i)];
+  updated[6]=cost;updated[7]=progress;updated[8]=progress>=100?'Completed':'WIP';updated[9]=Object.assign({},row[9]||{});
+  form.querySelectorAll('[data-extra-key]').forEach(el=>updated[9][el.dataset.extraKey]=el.value);
+  const statusKey=Object.keys(updated[9]).find(k=>/^status$/i.test(k));if(statusKey)updated[9][statusKey]=updated[8];
+  const signOutFn=EDIT_SIGNOUT;EDIT_SIGNOUT=null;
+  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent='Saving changes...';
+  try{await persistExistingChange(index,JSON.stringify(row),EDIT_STATE.t,updated,'edit',signOutFn)}
+  catch(err){msg.textContent='Save failed: '+(err.message||err);btn.disabled=false;EDIT_SIGNOUT=signOutFn}
+ };
+ $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
+}
+async function cancelExistingEdit(){
+ const fn=EDIT_SIGNOUT;EDIT_SIGNOUT=null;if(fn)try{await fn()}catch(e){}
+ await editExistingData('Edit cancelled. No changes were made.');
+}
+async function persistExistingChange(index,original,t,updated,mode,signOut){
+ try{
+  const latest=await readExistingCloud();
+  if(latest.t!==t||!latest.rows[index]||JSON.stringify(latest.rows[index])!==original){
+   await signOut();await editExistingData('Cloud data changed after this list was opened. The list has been refreshed; please search and select the work again. No changes were made.');return;
+  }
+  const next=latest.rows.slice();
+  if(mode==='edit')next[index]=updated;else next.splice(index,1);
+  if(!next.length)throw new Error('The last remaining work cannot be deleted.');
+  const result=await save(next,latest.rows,latest.cols,latest.cols);
+  if(result.startsWith('Cloud save failed:'))throw new Error(result);
+  D=build(next);if(latest.cols.length)D.cols=latest.cols;paint();
+  await signOut();
+  await editExistingData(mode==='edit'?'Work updated successfully. Current works: '+next.length+'.': 'Work deleted from Current Works List. Current works: '+next.length+'. Previous complete data is available in Update History.');
+ }catch(e){try{await signOut()}catch(x){}throw e}
+}
+async function deleteExistingWork(index,signOut){
+ const row=EDIT_STATE.rows[index],original=JSON.stringify(row),t=EDIT_STATE.t;
+ if(!confirm('Delete this work from the Current Works List? The previous complete data will be saved in Update History.')){await signOut();return}
+ $('#dt').innerHTML='<p><button class="back" onclick="upd()">Back</button></p><h2>Update Existing Data</h2><p class="mu">Deleting work...</p>';
+ try{await persistExistingChange(index,original,t,null,'delete',signOut)}
+ catch(e){await editExistingData('Delete failed: '+(e.message||e))}
+}
+
 async function historyList(){const el=$('#dt');el.innerHTML=`<p><button class="back" onclick="upd()">Back</button></p><h2>Update History</h2><p id="historyMsg" class="mu">Loading history...</p><div id="historyRows"></div>`;try{if(!DB||!FB_READY)throw new Error('Firebase is not connected. Please refresh.');const H=await DB.listHistory();const measured=H.reduce((a,h)=>a+(Number(h.b)||0),0),unknown=H.filter(h=>!Number.isFinite(Number(h.b))||!h.b).length,ref=1024*1024*1024,pct=Math.min(100,measured/ref*100);$('#historyMsg').innerHTML=(H.length?H.length+' updates available':'No update history is available yet.')+'<div style="margin:12px 0;padding:12px;border:1px solid #dce4ed;border-radius:12px;background:#fff"><div style="display:flex;justify-content:space-between;gap:8px"><span>Used: '+pct.toFixed(3)+'%</span><b style="color:#23865b">'+(100-pct).toFixed(3)+'% remaining</b></div></div>';$('#historyRows').innerHTML=H.map(h=>`<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><button class="opt" style="flex:1;margin:0" onclick="historyOpen('${h.id}')"><i class="tl">🕘</i><div><b>${new Date(h.t).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})}</b><small>${n0(h.w||0)} Works</small></div><em>View</em></button><button title="Delete History" aria-label="Delete History" onclick="historyDelete('${h.id}')" style="flex:0 0 44px;width:44px;height:44px;border:1px solid #f0caca;border-radius:10px;background:#fff;color:#c62828;font-size:20px">🗑️</button></div>`).join('');}catch(e){$('#historyMsg').textContent='Could not retrieve history: '+(e.message||e)}}
 async function historyDelete(id){if(!confirm('Are you sure you want to permanently delete this history data and all its backup chunks? The current live data will not be affected.'))return;const msg=$('#historyMsg');if(msg)msg.textContent='Deleting...';try{await DB.deleteHistory(id);await historyList()}catch(e){if(msg)msg.textContent='Delete failed: '+(e.message||e)}}
 async function historyOpen(id){const el=$('#dt');el.innerHTML=`<p><button class="back" onclick="historyList()">Back</button></p><h2>Update History</h2><p id="historyMsg" class="mu">Reading snapshot...</p>`;try{const m=await DB.doc('ph53/meta/history/'+id).get();if(!m.exists)throw new Error('History entry not found.');const meta=m.data();let W=[];for(let i=0;i<meta.n;i++){const c=await DB.doc('ph53/meta/history/'+id+'/chunks/'+i).get();if(c.exists)W=W.concat(JSON.parse(c.data().r))}if(!W.length)throw new Error('No data is available for this date.');const date=new Date(meta.t).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});$('#historyMsg').innerHTML='Date: '+date+' | '+n0(W.length)+' Works';$('#dt').innerHTML=`<p><button class="back" onclick="historyList()">Back</button></p><h2>History: ${date}</h2><p class="mu">${n0(W.length)} Works — All data and all available summaries</p><p><button class="back history-export-btn" style="background:#fff!important;background-color:#fff!important;color:#17283d!important;border:1px solid #d8e0e9!important;box-shadow:none!important" onclick="historyExport('${id}','download')">Download All Data & Summaries</button> <button class="back history-export-btn" style="background:#fff!important;background-color:#fff!important;color:#17283d!important;border:1px solid #d8e0e9!important;box-shadow:none!important" onclick="historyExport('${id}','copy')">Copy All Data & Summaries</button> <button class="back history-export-btn" onclick="historyExport('${id}','pdf')">Download PDF</button></p><p id="historyMsg" class="mu"></p><div id="historySummary"></div>`;window.__PH53_HISTORY_CACHE=window.__PH53_HISTORY_CACHE||{};window.__PH53_HISTORY_CACHE[id]={W,cols:meta.c?JSON.parse(meta.c):[],t:meta.t};const oldD=D;D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}const cards=D.v.map(v=>'<p class="mu">'+v.t+' — '+n0(v.rows.length)+' rows</p>').join('');D=oldD;$('#historySummary').innerHTML=cards+'<p class="mu">The download will contain Works, five main summaries, and three Division summaries in separate Excel sheets.</p>';}catch(e){$('#historyMsg').textContent='Could not open history: '+(e.message||e)}}

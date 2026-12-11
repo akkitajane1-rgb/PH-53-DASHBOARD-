@@ -741,7 +741,7 @@ function renderExistingRows(){
   const meta=[r[1],r[2],r[3]].filter(Boolean).join(' · ');
   return '<div class="card existing-work-card"><div><b>'+editEsc(r[0]||'(No work name)')+'</b></div>'+
    '<p class="mu">'+editEsc(ids.length?ids.join(' | '):('Record '+(x.i+1)))+(meta?' · '+editEsc(meta):'')+'</p>'+
-   '<div class="existing-work-actions"><button type="button" class="back" onclick="window.existingAdminGate(\'edit\','+x.i+')">Edit</button><button type="button" class="back existing-delete-btn" onclick="window.existingAdminGate(\'delete\','+x.i+')">Delete</button></div></div>';
+   '<div class="existing-work-actions"><button type="button" class="back" data-existing-action="edit" data-existing-index="'+x.i+'">Edit</button><button type="button" class="back existing-delete-btn" data-existing-action="delete" data-existing-index="'+x.i+'">Delete</button></div></div>';
  }).join(''):'<div class="card"><p class="mu">No matching works found.</p></div>';
  const rowsBox=$('#existingWorkRows');
  rowsBox.querySelectorAll('[data-existing-action]').forEach(btn=>{

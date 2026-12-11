@@ -509,43 +509,7 @@ async function ensureAdmin(){
  if(result.user.uid!==ADMIN_UID){await signOut(FB_AUTH);throw new Error('This is not an Admin account. Please use the authorized Admin login.');}
  return result.user;
 }
-async function save(W,previousW,previousCols,currentCols){
- if(!DB||!FB_READY)return 'Firebase is not connected. Refresh the page and try again.';
- try{
-  const splitRows=rows=>{const out=[];let cur=[],sz=0;for(const r of rows){const l=JSON.stringify(r).length;if(sz+l>120000&&cur.length){out.push(cur);cur=[];sz=0}cur.push(r);sz+=l}if(cur.length)out.push(cur);return out};
-  const ch=splitRows(W),n=ch.length,updatedAt=Date.now(),prior=await DB.doc('ph53/meta').get();
-  if(prior.exists){
-   const pm=prior.data(),pn=Number(pm.n)||0;
-   if(pn>0){
-    // Always archive the actual current Cloud data, never the possibly stale page copy.
-    let cloudPreviousW=[];
-    for(let i=0;i<pn;i++){
-     const oldPart=await DB.doc('ph53/c'+i).get();
-     if(!oldPart.exists)throw new Error('Previous cloud data chunk '+i+' is missing. Current data was not changed.');
-     const raw=oldPart.data().r;
-     if(typeof raw!=='string')throw new Error('Previous cloud data chunk '+i+' is invalid. Current data was not changed.');
-     const parsed=JSON.parse(raw);
-     if(!Array.isArray(parsed))throw new Error('Previous cloud data chunk '+i+' is invalid. Current data was not changed.');
-     cloudPreviousW=cloudPreviousW.concat(parsed);
-    }
-    if(!cloudPreviousW.length)throw new Error('Previous cloud data is empty. Current data was not changed.');
-    const oldChunks=splitRows(cloudPreviousW),hid=String(updatedAt);
-    let historyBytes=0;
-    for(let i=0;i<oldChunks.length;i++){
-     const raw=JSON.stringify(oldChunks[i]);
-     historyBytes+=new TextEncoder().encode(raw).length;
-     await DB.doc('ph53/meta/history/'+hid+'/chunks/'+i).set({r:raw});
-    }
-    await DB.doc('ph53/meta/history/'+hid).set({t:updatedAt,n:oldChunks.length,c:pm.c||'[]',w:cloudPreviousW.length,b:historyBytes});
-   }
-  }
-  for(let i=0;i<n;i++)await DB.doc('ph53/c'+i).set({r:JSON.stringify(ch[i])});
-  await DB.doc('ph53/meta').set({n,t:updatedAt,c:JSON.stringify(currentCols||[])});
-  LAST_UPDATED=updatedAt;
-  const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();
-  return 'Data saved to the cloud. Previous cloud data has been saved to Update History.';
- }catch(e){return 'Cloud save failed: '+(e.message||e.code)}
-}
+async function save(){return 'TEST COPY: Cloud writes are disabled. No live data was changed.'}
 const crcT=(()=>{const a=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;a[n]=c>>>0}return a})();
 const crc=b=>{let c=-1;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
 function zip(files){const E=new TextEncoder(),P=[],C=[],u2=n=>[n&255,n>>8&255],u4=n=>[n&255,n>>8&255,n>>16&255,n>>>24];let o=0;
@@ -849,7 +813,7 @@ async function deleteExistingWork(index,signOut){
 }
 
 async function historyList(){const el=$('#dt');el.innerHTML=`<p><button class="back" onclick="upd()">Back</button></p><h2>Update History</h2><p id="historyMsg" class="mu">Loading history...</p><div id="historyRows"></div>`;try{if(!DB||!FB_READY)throw new Error('Firebase is not connected. Please refresh.');const H=await DB.listHistory();const measured=H.reduce((a,h)=>a+(Number(h.b)||0),0),unknown=H.filter(h=>!Number.isFinite(Number(h.b))||!h.b).length,ref=1024*1024*1024,pct=Math.min(100,measured/ref*100);$('#historyMsg').innerHTML=(H.length?H.length+' updates available':'No update history is available yet.')+'<div style="margin:12px 0;padding:12px;border:1px solid #dce4ed;border-radius:12px;background:#fff"><div style="display:flex;justify-content:space-between;gap:8px"><span>Used: '+pct.toFixed(3)+'%</span><b style="color:#23865b">'+(100-pct).toFixed(3)+'% remaining</b></div></div>';$('#historyRows').innerHTML=H.map(h=>`<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><button class="opt" style="flex:1;margin:0" onclick="historyOpen('${h.id}')"><i class="tl">🕘</i><div><b>${new Date(h.t).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})}</b><small>${n0(h.w||0)} Works</small></div><em>View</em></button><button title="Delete History" aria-label="Delete History" onclick="historyDelete('${h.id}')" style="flex:0 0 44px;width:44px;height:44px;border:1px solid #f0caca;border-radius:10px;background:#fff;color:#c62828;font-size:20px">🗑️</button></div>`).join('');}catch(e){$('#historyMsg').textContent='Could not retrieve history: '+(e.message||e)}}
-async function historyDelete(id){if(!confirm('Are you sure you want to permanently delete this history data and all its backup chunks? The current live data will not be affected.'))return;const msg=$('#historyMsg');if(msg)msg.textContent='Deleting...';try{await DB.deleteHistory(id);await historyList()}catch(e){if(msg)msg.textContent='Delete failed: '+(e.message||e)}}
+async function historyDelete(){const msg=$('#historyMsg');if(msg)msg.textContent='TEST COPY: History deletion is disabled. No live data was changed.';}
 async function historyOpen(id){const el=$('#dt');el.innerHTML=`<p><button class="back" onclick="historyList()">Back</button></p><h2>Update History</h2><p id="historyMsg" class="mu">Reading snapshot...</p>`;try{const m=await DB.doc('ph53/meta/history/'+id).get();if(!m.exists)throw new Error('History entry not found.');const meta=m.data();let W=[];for(let i=0;i<meta.n;i++){const c=await DB.doc('ph53/meta/history/'+id+'/chunks/'+i).get();if(c.exists)W=W.concat(JSON.parse(c.data().r))}if(!W.length)throw new Error('No data is available for this date.');const date=new Date(meta.t).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});$('#historyMsg').innerHTML='Date: '+date+' | '+n0(W.length)+' Works';$('#dt').innerHTML=`<p><button class="back" onclick="historyList()">Back</button></p><h2>History: ${date}</h2><p class="mu">${n0(W.length)} Works — All data and all available summaries</p><p><button class="back history-export-btn" style="background:#fff!important;background-color:#fff!important;color:#17283d!important;border:1px solid #d8e0e9!important;box-shadow:none!important" onclick="historyExport('${id}','download')">Download All Data & Summaries</button> <button class="back history-export-btn" style="background:#fff!important;background-color:#fff!important;color:#17283d!important;border:1px solid #d8e0e9!important;box-shadow:none!important" onclick="historyExport('${id}','copy')">Copy All Data & Summaries</button> <button class="back history-export-btn" onclick="historyExport('${id}','pdf')">Download PDF</button></p><p id="historyMsg" class="mu"></p><div id="historySummary"></div>`;window.__PH53_HISTORY_CACHE=window.__PH53_HISTORY_CACHE||{};window.__PH53_HISTORY_CACHE[id]={W,cols:meta.c?JSON.parse(meta.c):[],t:meta.t};const oldD=D;D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}const cards=D.v.map(v=>'<p class="mu">'+v.t+' — '+n0(v.rows.length)+' rows</p>').join('');D=oldD;$('#historySummary').innerHTML=cards+'<p class="mu">The download will contain Works, five main summaries, and three Division summaries in separate Excel sheets.</p>';}catch(e){$('#historyMsg').textContent='Could not open history: '+(e.message||e)}}
 function historyExport(id,action){const h=window.__PH53_HISTORY_CACHE&&window.__PH53_HISTORY_CACHE[id];if(!h){$('#historyMsg').textContent='Please reopen the history.';return}const oldD=D,oldS=S;try{D=build(h.W);if(h.cols&&h.cols.length)D.cols=h.cols;S={q:'',s:'',a:'',f:null,b:'home()',limit:100};const wg=wG(),sheets=[['Works',{G:wg.G,M:[]}],...layout()];const divs=D.v[4].rows,years=D.v[1].rows,states=D.v[2].rows,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'],bucket=r=>{const z=B.findIndex(x=>r[7]<=x);return z<0?8:z};const defs=[['Division x Progress',divs,BL,(d,c)=>D.w.filter(r=>r[2]===d&&bucket(r)===c).length],['Year x Division',years,divs,(y,d)=>D.w.filter(r=>r[4]===y&&r[2]===d).length],['State x Division',states,divs,(st,d)=>D.w.filter(r=>r[3]===st&&r[2]===d).length]];for(const [name,rows,cols,fn] of defs){const M=rows.map(r=>cols.map((c,j)=>fn(r,name==='Division x Progress'?j:c))),sum=a=>a.reduce((x,y)=>x+y,0),A=[[name.split(' x ')[0],...cols,'Total'],...rows.map((r,j)=>[r,...M[j],sum(M[j])]),['Total',...cols.map((_,j)=>sum(M.map(x=>x[j]))),sum(M.flat())]],G={};A.forEach((row,ri)=>row.forEach((v,ci)=>G[ri+','+ci]={v,s:ri===0?2:ri===A.length-1?3:1}));sheets.push([name,{G,M:[]}])}if(action==='pdf'){const G={},lines=[];for(const [name,o] of sheets){lines.push([name]);const R={};for(const k in o.G){const [a,b]=k.split(',').map(Number);(R[a]=R[a]||[])[b]=o.G[k].v}Object.keys(R).map(Number).sort((a,b)=>a-b).forEach(a=>lines.push(R[a]||[]));lines.push([])}lines.forEach((row,a)=>row.forEach((v,b)=>G[a+','+b]={v:v??''}));printGridPDF(G,'PH-53 History '+new Date(h.t||Number(id)).toISOString().slice(0,10),$('#historyMsg'));}else if(action==='download'){const blob=xlsx(sheets);sv('PH-53 History '+new Date(h.t||Number(id)).toISOString().slice(0,10)+'.xlsx',blob,$('#historyMsg'));}else{const G={},lines=[];for(const [name,o] of sheets){lines.push([name]);const R={};for(const k in o.G){const [r,c]=k.split(',').map(Number);(R[r]=R[r]||[])[c]=o.G[k].v}for(const r of Object.keys(R).map(Number).sort((a,b)=>a-b))lines.push(R[r]||[]);lines.push([])}lines.forEach((row,r)=>row.forEach((v,c)=>G[r+','+c]={v:v??''}));cp(G,$('#historyMsg'))}}catch(e){$('#historyMsg').textContent='Export failed: '+(e.message||e)}finally{D=oldD;S=oldS}}
 

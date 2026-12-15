@@ -287,7 +287,7 @@ function paint(){const k=D.k;
 {const pc=k.w?k.d/k.w*100:0,ag=D.v[0].rows.map((a,j)=>[a,D.v[0].n[j].reduce((x,y)=>x+y,0)]).sort((a,b)=>b[1]-a[1]).slice(0,9),mx=ag[0]?ag[0][1]:1;
 $('#mini').innerHTML=`<div class="card"><h3>Completion</h3><div class="dn" style="--p:${pc.toFixed(1)}"><div><b>${pc.toFixed(1)}%</b><span>Completed</span></div></div><p class="mu">${n0(k.d)} of ${n0(k.w)} works</p></div><div class="card"><h3>Top agencies by works</h3>${ag.map(([a,c])=>`<div class="br"><span>${a}</span><div class="tr"><i style="width:${c/mx*100}%"></i></div><b>${n0(c)}</b></div>`).join('')}</div>`}
 $('#kp').innerHTML=`<div class="k"><b>${n0(k.w)}</b><span>Works</span></div><div class="k"><b>${n2(k.c)}</b><span>Cost (₹ crore)</span></div><div class="k"><b>${n0(k.d)}</b><span>Completed (${(k.d/k.w*100).toFixed(1)}%)</span><div class="pr"><i style="width:${k.d/k.w*100}%"></i></div></div><div class="k"><b>${n0(k.w-k.d)}</b><span>WIP</span></div>`;
-$('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>View works by Executing Agency or Division</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length+1} summaries, choose one to open</small></div><em>${D.v.length+1} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Select an Excel file; the data will update automatically</small></div><em>Update</em></button>`;
+$('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>View works by Executing Agency or Division</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length+2} summaries, choose one to open</small></div><em>${D.v.length+1} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Select an Excel file; the data will update automatically</small></div><em>Update</em></button>`;
 }
 const IX=[1,4,3,5,2];let S={};
 const wk=(i,j)=>works({i:IX[i],v:D.v[i].rows[j],l:D.v[i].th},'show('+i+')');
@@ -446,7 +446,76 @@ function combinedSummary(){
  html+='</tbody><tfoot><tr><td colspan="2"><b>Grand Total</b></td>'+grand.map(v=>'<td><b>'+n0(v)+'</b></td>').join('')+'<td><b>'+n0(grandTotal)+'</b></td></tr></tfoot></table></div><p class="mu">Grand Total: '+n0(grandTotal)+' works</p>';
  $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)
 }
-function sums(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+`<button class="opt" onclick="combinedSummary()"><i class="tl">📊</i><div><b>Combined Summary</b><small>Executing Agency × Year of Sanction × Physical Progress</small></div><em>Open</em></button>`+dlui();
+
+const CUSTOM_PROGRESS_DIVISIONS=['Mumbai','Vadodara','Ratlam','Ahmedabad','Rajkot','Bhavnagar'];
+const CUSTOM_PROGRESS_GROUPS=[[0,25],[26,50],[51,75],[76,95],[96,96],[97,97],[98,98],[99,99],[100,100]];
+function customProgressMenu(){
+ S={q:'',s:'',a:[],allA:true,f:null,extra:null,limit:100,b:'sums()'};
+ const items=[['A','Agency Wise','All divisions combined; agency-wise progress'],['B','Division Wise','All six divisions with progress groups'],['C','Mumbai','Mumbai Division only'],['D','Vadodara','Vadodara Division only'],['E','Ratlam','Ratlam Division only'],['F','Ahmedabad','Ahmedabad Division only'],['G','Rajkot','Rajkot Division only'],['H','Bhavnagar','Bhavnagar Division only']];
+ $('#dt').innerHTML='<p><button class="back" onclick="sums()">Back</button></p><h2>Custom Physical Progress Summary</h2><p class="mu">Choose the summary view.</p>'+items.map(x=>'<button class="opt" onclick="customProgressOpen(\''+x[0]+'\')"><i class="tl">'+x[0]+'</i><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div><em>Open</em></button>').join('');
+ $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)
+}
+function customProgressDivisionMatch(row,division){
+ return String(row[2]||'').split(',').map(x=>x.trim()).includes(division)
+}
+function customProgressOpen(key,fromValue,toValue){
+ const from=Number.isFinite(Number(fromValue))?Number(fromValue):0;
+ const to=Number.isFinite(Number(toValue))?Number(toValue):100;
+ const titles={A:'Agency Wise',B:'Division Wise',C:'Mumbai Division',D:'Vadodara Division',E:'Ratlam Division',F:'Ahmedabad Division',G:'Rajkot Division',H:'Bhavnagar Division'};
+ const div=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
+ $('#dt').innerHTML='<p><button class="back" onclick="customProgressMenu()">Back</button></p><h2>'+titles[key]+'</h2><p class="mu">Select any Physical Progress range from 0% to 100%, then press Apply.</p><div class="fl" style="align-items:end"><label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px">From (%)<input id="customProgressFrom" type="number" min="0" max="100" step="1" value="'+from+'"></label><label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px">To (%)<input id="customProgressTo" type="number" min="0" max="100" step="1" value="'+to+'"></label><button class="back" type="button" onclick="customProgressApply(\''+key+'\')">Apply Range</button></div><div id="customProgressResult"></div>';
+ $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);customProgressRender(key,from,to)
+}
+function customProgressApply(key){
+ const a=$('#customProgressFrom'),b=$('#customProgressTo'),from=a?Number(a.value):0,to=b?Number(b.value):100;
+ const msg=$('#customProgressResult');
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to>100||from>to){if(msg)msg.innerHTML='<p class="mu" style="color:#d14343">Enter whole-number values from 0 to 100. From must not exceed To.</p>';return}
+ customProgressRender(key,from,to)
+}
+function customProgressRender(key,from,to){
+ const root=$('#customProgressResult');if(!root)return;
+ const groups=CUSTOM_PROGRESS_GROUPS.map(([lo,hi])=>({lo:Math.max(lo,from),hi:Math.min(hi,to)})).filter(g=>g.lo<=g.hi);
+ const inDivision=(r,d)=>!d||customProgressDivisionMatch(r,d);
+ const division=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
+ const allRows=D.w.filter(r=>{const p=Number(r[7]);return Number.isFinite(p)&&p>=from&&p<=to&&inDivision(r,division)&&(key!=='B'||CUSTOM_PROGRESS_DIVISIONS.some(d=>customProgressDivisionMatch(r,d)))});
+ const agencies=agencyOrder([...new Set(allRows.map(r=>r[1]).filter(Boolean))]);
+ const divisions=CUSTOM_PROGRESS_DIVISIONS;
+ const rows=key==='B'?divisions:agencies;
+ const isDivision=key==='B';
+ const rowWorks=row=>allRows.filter(r=>isDivision?customProgressDivisionMatch(r,row):r[1]===row);
+ const count=(list,g)=>list.filter(r=>Number(r[7])>=g.lo&&Number(r[7])<=g.hi).length;
+ const fmtRange=g=>g.lo===g.hi?g.lo+'%':g.lo+'–'+g.hi+'%';
+ const backArgs='\''+key+'\','+from+','+to;
+ const open=(filter)=>'customProgressOpenWorks('+JSON.stringify(key)+','+from+','+to+','+JSON.stringify(filter)+')';
+ const matrix=rows.map(row=>groups.map(g=>count(rowWorks(row),g)));
+ const rowTotals=rows.map((row,i)=>matrix[i].reduce((a,b)=>a+b,0));
+ const colTotals=groups.map(g=>count(allRows,g));
+ const uniqueTotal=allRows.length;
+ let html='<p class="mu">'+allRows.length+' unique works in selected range '+from+'%–'+to+'%.</p>';
+ if(isDivision)html+='<p class="mu">A work linked to more than one division is counted under each applicable division; the Grand Total counts each work only once.</p>';
+ html+='<div class="sc"><table><thead><tr><th>'+(isDivision?'Division':'Executing Agency Rly')+'</th>'+groups.map(g=>'<th>'+fmtRange(g)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+ html+=rows.map((row,i)=>'<tr><td class="lk" onclick=\''+open({row:row,rowType:isDivision?'division':'agency'})+'\'>'+row+'</td>'+matrix[i].map((n,j)=>'<td class="'+(n?'lk':'z')+'" '+(n?'onclick=\''+open({row:row,rowType:isDivision?'division':'agency',lo:groups[j].lo,hi:groups[j].hi})+'\'':'')+'>'+(n?'<u>'+n0(n)+'</u>':'–')+'</td>').join('')+'<td class="'+(rowTotals[i]?'lk':'z')+'" '+(rowTotals[i]?'onclick=\''+open({row:row,rowType:isDivision?'division':'agency'})+'\'':'')+'><b>'+(rowTotals[i]?'<u>'+n0(rowTotals[i])+'</u>':'–')+'</b></td></tr>').join('');
+ html+='</tbody><tfoot><tr><td><b>Total</b></td>'+groups.map((g,j)=>'<td class="'+(colTotals[j]?'lk':'z')+'" '+(colTotals[j]?'onclick=\''+open({lo:g.lo,hi:g.hi})+'\'':'')+'><b>'+(colTotals[j]?'<u>'+n0(colTotals[j])+'</u>':'–')+'</b></td>').join('')+'<td class="'+(uniqueTotal?'lk':'z')+'" '+(uniqueTotal?'onclick=\''+open({})+'\'':'')+'><b>'+(uniqueTotal?'<u>'+n0(uniqueTotal)+'</u>':'–')+'</b></td></tr></tfoot></table></div>';
+ root.innerHTML=html
+}
+function customProgressOpenWorks(key,from,to,filter){
+ const f=filter||{},division=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
+ const back='customProgressOpen('+JSON.stringify(key)+','+from+','+to+')';
+ works(null,back);
+ S.allA=true;S.extra=r=>{
+  const p=Number(r[7]);if(!Number.isFinite(p)||p<from||p>to)return false;
+  if(division&&!customProgressDivisionMatch(r,division))return false;
+  if(f.rowType==='agency'&&r[1]!==f.row)return false;
+  if(f.rowType==='division'&&!customProgressDivisionMatch(r,f.row))return false;
+  if(f.lo!=null&&(p<f.lo||p>f.hi))return false;
+  return true
+ };
+ wl();
+ const h=$('#dt h2');if(h)h.textContent='Works List';
+ const p=document.createElement('p');p.className='mu';p.textContent='Works matching the selected Physical Progress range and summary cell.';if(h)h.insertAdjacentElement('afterend',p)
+}
+
+function sums(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+`<button class="opt" onclick="combinedSummary()"><i class="tl">📊</i><div><b>Combined Summary</b><small>Executing Agency × Year of Sanction × Physical Progress</small></div><em>Open</em></button>`+`<button class="opt" onclick="customProgressMenu()"><i class="tl">🎯</i><div><b>Custom Physical Progress Summary</b><small>Choose Agency-wise, Division-wise or an individual Division with a custom progress range</small></div><em>Open</em></button>`+dlui();
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 const FN={nm:'short name of work',yr:'year of sanction',pb:'pb item (pb,lb,drm)',dv:'division',st:'state',ag:'executing agency rly',co:'current cost',pr:'%age phy. progress'};
 function build(W){const S=(a,f)=>a.reduce((x,r)=>x+f(r),0),ou=(i,p)=>{const s=new Set(W.map(r=>r[i]));return p.filter(x=>s.has(x)).concat([...s].filter(x=>!p.includes(x)).sort())};

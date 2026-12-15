@@ -477,7 +477,7 @@ function customProgressRender(key,from,to){
  const groups=CUSTOM_PROGRESS_GROUPS.map(([lo,hi])=>({lo:Math.max(lo,from),hi:Math.min(hi,to)})).filter(g=>g.lo<=g.hi);
  const inDivision=(r,d)=>!d||customProgressDivisionMatch(r,d);
  const division=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
- const allRows=D.w.filter(r=>{const p=Number(r[7]);return Number.isFinite(p)&&p>=from&&p<=to&&inDivision(r,division)});
+ const allRows=D.w.filter(r=>{const p=Number(r[7]);return Number.isFinite(p)&&p>=from&&p<=to&&inDivision(r,division)&&(key!=='B'||CUSTOM_PROGRESS_DIVISIONS.some(d=>customProgressDivisionMatch(r,d)))});
  const agencies=agencyOrder([...new Set(allRows.map(r=>r[1]).filter(Boolean))]);
  const divisions=CUSTOM_PROGRESS_DIVISIONS;
  const rows=key==='B'?divisions:agencies;
@@ -486,10 +486,10 @@ function customProgressRender(key,from,to){
  const count=(list,g)=>list.filter(r=>Number(r[7])>=g.lo&&Number(r[7])<=g.hi).length;
  const fmtRange=g=>g.lo===g.hi?g.lo+'%':g.lo+'–'+g.hi+'%';
  const backArgs='\''+key+'\','+from+','+to;
- const open=(filter)=>'customProgressOpenWorks(\''+key+'\','+from+','+to+','+JSON.stringify(filter)+')';
+ const open=(filter)=>'customProgressOpenWorks('+JSON.stringify(key)+','+from+','+to+','+JSON.stringify(filter)+')';
  const matrix=rows.map(row=>groups.map(g=>count(rowWorks(row),g)));
  const rowTotals=rows.map((row,i)=>matrix[i].reduce((a,b)=>a+b,0));
- const colTotals=groups.map((g,j)=>isDivision?count(allRows.filter(r=>divisions.some(d=>customProgressDivisionMatch(r,d))),g):allRows.filter(r=>Number(r[7])>=g.lo&&Number(r[7])<=g.hi).length);
+ const colTotals=groups.map(g=>count(allRows,g));
  const uniqueTotal=allRows.length;
  let html='<p class="mu">'+allRows.length+' unique works in selected range '+from+'%–'+to+'%.</p>';
  if(isDivision)html+='<p class="mu">A work linked to more than one division is counted under each applicable division; the Grand Total counts each work only once.</p>';

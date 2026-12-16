@@ -458,16 +458,16 @@ function customProgressMenu(){
 function customProgressDivisionMatch(row,division){
  return String(row[2]||'').split(',').map(x=>x.trim()).includes(division)
 }
-function customProgressOpen(key,fromValue,toValue){
- const from=Number.isFinite(Number(fromValue))?Number(fromValue):0;
- const to=Number.isFinite(Number(toValue))?Number(toValue):100;
+function customProgressOpen(key,fromValue,toValue,showResults){
+ const from=showResults&&fromValue!=null?Number(fromValue):'';
+ const to=showResults&&toValue!=null?Number(toValue):'';
  const titles={A:'Agency Wise',B:'Division Wise',C:'Mumbai Division',D:'Vadodara Division',E:'Ratlam Division',F:'Ahmedabad Division',G:'Rajkot Division',H:'Bhavnagar Division'};
  const div=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
- $('#dt').innerHTML='<p><button class="back" onclick="customProgressMenu()">Back</button></p><h2>'+titles[key]+'</h2><p class="mu">Select any Physical Progress range from 0% to 100%, then press Apply.</p><div class="fl" style="align-items:end"><label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px">From (%)<input id="customProgressFrom" type="number" min="0" max="100" step="1" value="'+from+'"></label><label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px">To (%)<input id="customProgressTo" type="number" min="0" max="100" step="1" value="'+to+'"></label><button class="back" type="button" onclick="customProgressApply(\''+key+'\')">Apply Range</button></div><div id="customProgressResult"></div>';
- $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);customProgressRender(key,from,to)
+ $('#dt').innerHTML='<p><button class="back" onclick="customProgressMenu()">Back</button></p><h2>'+titles[key]+'</h2><p class="mu">Select any Physical Progress range from 0% to 100%, then press Apply.</p><div class="fl" style="align-items:end"><label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px">From (%)<input id="customProgressFrom" type="number" min="0" max="100" step="1" placeholder="e.g. 20" value="'+from+'"></label><label style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px">To (%)<input id="customProgressTo" type="number" min="0" max="100" step="1" placeholder="e.g. 85" value="'+to+'"></label><button class="back" type="button" onclick="customProgressApply(\''+key+'\')">Apply Range</button></div><div id="customProgressResult"></div>';
+ $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);if(showResults&&from!==''&&to!=='')customProgressRender(key,from,to)
 }
 function customProgressApply(key){
- const a=$('#customProgressFrom'),b=$('#customProgressTo'),from=a?Number(a.value):0,to=b?Number(b.value):100;
+ const a=$('#customProgressFrom'),b=$('#customProgressTo'),from=a&&a.value.trim()!==''?Number(a.value):NaN,to=b&&b.value.trim()!==''?Number(b.value):NaN;
  const msg=$('#customProgressResult');
  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to>100||from>to){if(msg)msg.innerHTML='<p class="mu" style="color:#d14343">Enter whole-number values from 0 to 100. From must not exceed To.</p>';return}
  customProgressRender(key,from,to)
@@ -500,7 +500,7 @@ function customProgressRender(key,from,to){
 }
 function customProgressOpenWorks(key,from,to,filter){
  const f=filter||{},division=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
- const back='customProgressOpen('+JSON.stringify(key)+','+from+','+to+')';
+ const back='customProgressOpen('+JSON.stringify(key)+','+from+','+to+',true)';
  works(null,back);
  S.allA=true;S.extra=r=>{
   const p=Number(r[7]);if(!Number.isFinite(p)||p<from||p>to)return false;

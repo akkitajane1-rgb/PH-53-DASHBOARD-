@@ -500,7 +500,7 @@ function customProgressRender(key,from,to){
 }
 function customProgressOpenWorks(key,from,to,filter){
  const f=filter||{},division=key==='A'||key==='B'?null:CUSTOM_PROGRESS_DIVISIONS[['C','D','E','F','G','H'].indexOf(key)];
- const back='customProgressOpen('+JSON.stringify(key)+','+from+','+to+',true)';
+ const back="customProgressOpen('"+key+"',"+from+","+to+",true)";
  works(null,back);
  S.allA=true;S.extra=r=>{
   const p=Number(r[7]);if(!Number.isFinite(p)||p<from||p>to)return false;

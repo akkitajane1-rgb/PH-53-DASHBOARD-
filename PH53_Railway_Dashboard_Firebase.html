@@ -980,7 +980,7 @@ function crRenderTable(){
    for(const code of agencies){const ag=CR_AGENCIES.find(a=>a.code===code),arr=rw.filter(r=>r[1]===ag.raw);table+='<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({ag:\''+code+'\',progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+fmt(arr.length)+'</td>'}
    table+='<td class="lk" onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';
   }
-  table+='</tbody><tfoot><tr class="sumrow" style="cursor:pointer" onclick="crOpenTotal()"><td><b>Total</b></td>'+agencies.map(code=>{const ag=CR_AGENCIES.find(a=>a.code===code);return '<td>'+fmt(W.filter(r=>r[1]===ag.raw).length)+'</td>'}).join('')+'<td class="lk" onclick="event.stopPropagation();crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';
+  table+='</tbody><tfoot><tr class="sumrow"><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+agencies.map(code=>{const ag=CR_AGENCIES.find(a=>a.code===code),n=W.filter(r=>r[1]===ag.raw).length;return '<td class="'+(n?'lk':'z')+'" '+(n?'onclick="crOpen({ag:\''+code+'\'})"':'')+'>'+fmt(n)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';
   root.innerHTML=table;return;
  }
  let rows=[],cols=[],rowKey,cellFilter;

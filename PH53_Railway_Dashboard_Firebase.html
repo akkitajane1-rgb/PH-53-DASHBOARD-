@@ -904,25 +904,46 @@ function crEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 function crAgency(r){const a=CR_AGENCIES.find(x=>x.raw===r[1]);return a?a.code:r[1]}
 function crDivision(r){return String(r[2]||'').toUpperCase()}
 function crBase(){return (D.w||[]).filter(r=>Number(r[7])>=CR_FROM&&Number(r[7])<=CR_TO&&(!CR_DIV||String(r[2])===CR_DIV))}
+let CR_GROUPS=[];
 function customRangeHome(){
  window.__PH53_YEARWISE_STANDALONE=false;
- $('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Custom Range Summary</h2>
- <p class="mu">Select a physical progress range. The original Works List and its full columns, filters and export options will be used for drill-down.</p>
- <div class="fl"><label>Progress From (%) <input id="crFrom" type="number" min="0" max="100" value="00" style="max-width:130px"></label><label>Progress To (%) <input id="crTo" type="number" min="0" max="100" value="00" style="max-width:130px"></label><button class="back" onclick="crSubmit()">Submit</button></div>
- <div id="crAfter" hidden></div>`;
+ CR_GROUPS=[];
+ $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Custom Range Summary</h2><p class="mu">Enter the overall physical progress range, then define your own groups. Summary data will appear only after you build it.</p><div class="fl"><label>Progress From (%) <input id="crFrom" type="number" min="0" max="100" value="" placeholder="e.g. 0" style="max-width:130px"></label><label>Progress To (%) <input id="crTo" type="number" min="0" max="100" value="" placeholder="e.g. 33" style="max-width:130px"></label><button class="back" onclick="crSubmit()">Continue</button></div><div id="crAfter" hidden></div>';
  $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
 }
 function crSubmit(){
- const f=Number($('#crFrom').value),t=Number($('#crTo').value);
- if(!Number.isFinite(f)||!Number.isFinite(t)||f<0||t>100||f>t){alert('Please enter a valid range from 0 to 100.');return}
- CR_FROM=f;CR_TO=t;CR_DIV='';
+ const fv=$('#crFrom').value,tv=$('#crTo').value,f=Number(fv),t=Number(tv);
+ if(fv===''||tv===''||!Number.isInteger(f)||!Number.isInteger(t)||f<0||t>100||f>t){alert('Enter valid whole-number progress limits from 0 to 100.');return}
+ CR_FROM=f;CR_TO=t;CR_DIV='';CR_GROUPS=[];
  crRenderControls();
 }
 function crRenderControls(){
  const root=$('#crAfter');root.hidden=false;
- root.innerHTML=`<hr><div class="fl"><label>Division (Optional) <select id="crDivision" onchange="CR_DIV=this.value;crRenderTable()"><option value="">All Divisions</option>${CR_DIVISIONS.map(d=>`<option value="${crEsc(d)}">${crEsc(d.toUpperCase())}</option>`).join('')}</select></label>
- <label>Summary <select id="crType" onchange="crRenderTable()"><option value="division">Division-wise</option><option value="progress">Progress-wise</option><option value="year">Year-wise</option></select></label></div>
- <p id="crStats" class="mu"></p><div id="crMatrix"></div>`;
+ root.innerHTML='<hr><h3>Define Your Own Progress Ranges</h3><p class="mu">Add ranges in order. They must cover the selected range exactly, without gaps or overlaps. Empty groups will also appear with 0 works.</p><div id="crGroupRows"></div><div class="fl"><button class="back" onclick="crAddGroup()">＋ Add Range</button><button class="back" onclick="crBuildSummary()">Build Summary</button></div><p id="crValidation" class="mu"></p>';
+ crAddGroup();
+}
+function crAddGroup(from,to){
+ const root=$('#crGroupRows');if(!root)return;
+ const n=root.children.length,box=document.createElement('div');box.className='fl';box.style.margin='8px 0';
+ box.innerHTML='<label>From (%) <input class="crGroupFrom" type="number" min="0" max="100" placeholder="From" style="max-width:110px" value="'+(from==null?'':from)+'"></label><label>To (%) <input class="crGroupTo" type="number" min="0" max="100" placeholder="To" style="max-width:110px" value="'+(to==null?'':to)+'"></label><button class="back" type="button" onclick="this.parentElement.remove()">Remove</button>';
+ root.appendChild(box);
+}
+function crBuildSummary(){
+ const boxes=[...document.querySelectorAll('#crGroupRows .fl')],groups=[];
+ for(const box of boxes){
+  const av=box.querySelector('.crGroupFrom').value,bv=box.querySelector('.crGroupTo').value,a=Number(av),b=Number(bv);
+  if(av===''||bv===''||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>100||a>b){alert('Each group needs valid whole-number From and To values.');return}
+  groups.push({from:a,to:b});
+ }
+ if(!groups.length){alert('Add at least one progress range.');return}
+ groups.sort((a,b)=>a.from-b.from);
+ if(groups[0].from!==CR_FROM||groups[groups.length-1].to!==CR_TO){alert('Groups must start at '+CR_FROM+'% and end at '+CR_TO+'%.');return}
+ for(let i=0;i<groups.length;i++){
+  if(i&&groups[i].from!==groups[i-1].to+1){alert('Gap or overlap found between '+groups[i-1].from+'–'+groups[i-1].to+' and '+groups[i].from+'–'+groups[i].to+'. Please correct the ranges.');return}
+ }
+ CR_GROUPS=groups;CR_DIV='';
+ const root=$('#crAfter');
+ root.insertAdjacentHTML('beforeend','<hr><div class="fl"><label>Division (Optional) <select id="crDivision" onchange="CR_DIV=this.value;crRenderTable()"><option value="">All Divisions</option>'+CR_DIVISIONS.map(d=>'<option value="'+crEsc(d)+'">'+crEsc(d.toUpperCase())+'</option>').join('')+'</select></label><label>Summary <select id="crType" onchange="crRenderTable()"><option value="custom">Custom Progress Ranges</option><option value="division">Division-wise</option><option value="progress">Progress-wise</option><option value="year">Year-wise</option></select></label></div><p id="crStats" class="mu"></p><div id="crMatrix"></div>');
  crRenderTable();
 }
 function crOpen(filter){
@@ -931,48 +952,38 @@ function crOpen(filter){
  S.extra=r=>Number(r[7])>=CR_FROM&&Number(r[7])<=CR_TO&&(!CR_DIV||String(r[2])===CR_DIV)
  &&(f.ag==null||crAgency(r)===f.ag)&&(f.div==null||r[2]===f.div)
  &&(f.state==null||r[3]===f.state)&&(f.progress==null||Number(r[7])===f.progress)
+ &&(f.progressFrom==null||(Number(r[7])>=f.progressFrom&&Number(r[7])<=f.progressTo))
  &&(f.year==null||(f.year==='NA'?(r[4]==null||String(r[4]).trim()===''):String(r[4])===String(f.year)));
  wl();
  const h=$('#dt h2');if(h)h.textContent='Works List — Custom Range';
- const p=document.createElement('p');p.className='mu';p.textContent='Progress '+CR_FROM+'–'+CR_TO+'%'+(CR_DIV?' · '+CR_DIV.toUpperCase():'')+' · Filtered works';if(h)h.insertAdjacentElement('afterend',p);
+ const p=document.createElement('p');p.className='mu';p.textContent=(f.progressFrom==null?'Progress '+CR_FROM+'–'+CR_TO+'%':'Progress '+f.progressFrom+'–'+f.progressTo+'%')+(CR_DIV?' · '+CR_DIV.toUpperCase():'')+' · Filtered works';if(h)h.insertAdjacentElement('afterend',p);
 }
 function crRenderTable(){
- const W=crBase(),type=$('#crType')?.value||'division',root=$('#crMatrix');
+ const W=crBase(),type=$('#crType')?.value||'custom',root=$('#crMatrix');
  $('#crStats').textContent=W.length.toLocaleString('en-IN')+' works · Total Cost: ₹ '+W.reduce((a,r)=>a+(Number(r[6])||0),0).toLocaleString('en-IN',{maximumFractionDigits:2})+' Cr · Selected Progress: '+CR_FROM+'–'+CR_TO+'%';
+ const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0}),cost=a=>a.reduce((s,r)=>s+(Number(r[6])||0),0);
+ const agencies=CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw)).map(a=>a.code);
+ if(type==='custom'){
+  let table='<div class="sc"><table><thead><tr><th>Progress Range</th>'+agencies.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
+  for(const g of CR_GROUPS){
+   const rw=W.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);
+   table+='<tr><td class="lk" onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"><b>'+g.from+'–'+g.to+'%</b></td>';
+   for(const code of agencies){const ag=CR_AGENCIES.find(a=>a.code===code),arr=rw.filter(r=>r[1]===ag.raw);table+='<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({ag:\''+code+'\',progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+fmt(arr.length)+'</td>'}
+   table+='<td class="lk" onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';
+  }
+  table+='</tbody><tfoot><tr><td><b>Total</b></td>'+agencies.map(code=>{const ag=CR_AGENCIES.find(a=>a.code===code);return '<td>'+fmt(W.filter(r=>r[1]===ag.raw).length)+'</td>'}).join('')+'<td><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';
+  root.innerHTML=table;return;
+ }
  let rows=[],cols=[],rowKey,cellFilter;
- if(type==='division'){
-  rows=CR_DIVISIONS.filter(d=>W.some(r=>String(r[2]).toLowerCase()===d.toLowerCase()));
-  cols=[...new Set(W.map(r=>r[3]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  rowKey=r=>r[2];cellFilter=(row,col)=>({div:row,state:col});
- }else if(type==='year'){
-  rows=[...new Set(W.map(r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4])))].sort((a,b)=>a==='NA'?1:b==='NA'?-1:a.localeCompare(b));
-  cols=CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw)).map(a=>a.code);
-  rowKey=r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4]);cellFilter=(row,col)=>({year:row,ag:col});
- }else{
-  rows=[...new Set(W.map(r=>Number(r[7])))].sort((a,b)=>a-b);
-  cols=CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw)).map(a=>a.code);
-  rowKey=r=>Number(r[7]);cellFilter=(row,col)=>({progress:Number(row),ag:col});
- }
- const getCell=(row,col)=>W.filter(r=>{
-  if(type==='division')return r[2]===row&&r[3]===col;
-  if(type==='year'){const y=r[4]==null||String(r[4]).trim()===''?'NA':String(r[4]);const a=CR_AGENCIES.find(x=>x.code===col);return y===row&&a&&r[1]===a.raw}
-  const a=CR_AGENCIES.find(x=>x.code===col);return Number(r[7])===Number(row)&&a&&r[1]===a.raw;
- });
+ if(type==='division'){rows=CR_DIVISIONS.filter(d=>W.some(r=>String(r[2]).toLowerCase()===d.toLowerCase()));cols=[...new Set(W.map(r=>r[3]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));rowKey=r=>r[2];cellFilter=(row,col)=>({div:row,state:col});}
+ else if(type==='year'){rows=[...new Set(W.map(r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4])))].sort((a,b)=>a==='NA'?1:b==='NA'?-1:a.localeCompare(b));cols=agencies;rowKey=r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4]);cellFilter=(row,col)=>({year:row,ag:col});}
+ else{rows=[...new Set(W.map(r=>Number(r[7])))].sort((a,b)=>a-b);cols=agencies;rowKey=r=>Number(r[7]);cellFilter=(row,col)=>({progress:Number(row),ag:col});}
+ const getCell=(row,col)=>W.filter(r=>type==='division'?r[2]===row&&r[3]===col:type==='year'?(rowKey(r)===row&&CR_AGENCIES.some(a=>a.code===col&&a.raw===r[1])):(Number(r[7])===Number(row)&&CR_AGENCIES.some(a=>a.code===col&&a.raw===r[1])));
  const rowWorks=row=>W.filter(r=>rowKey(r)===row);
- const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
- const cost=a=>a.reduce((s,r)=>s+(Number(r[6])||0),0);
- let table='<div class="sc"><table><thead><tr><th>'+ (type==='division'?'Division':type==='year'?'Year':'Progress (%)')+'</th>'+cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
- for(const row of rows){
-  const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));
-  table+='<tr><td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';
-  table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\'':'')+'>'+ (a.length?fmt(a.length):'–')+'</td>').join('');
-  table+='<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';
- }
- const total=W.length,totalCost=cost(W);
- table+='</tbody><tfoot><tr><td><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:type==='year'||type==='progress'?CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1]):false);return '<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{state:col}:{ag:col})+')\'><b>'+fmt(a.length)+'</b></td>'}).join('')+'<td class="lk" onclick="crOpen({})"><b>'+fmt(total)+'</b></td><td>'+totalCost.toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';
- root.innerHTML=table;
-}
-</script></body><script>
+ let table='<div class="sc"><table><thead><tr><th>'+(type==='division'?'Division':type==='year'?'Year':'Progress (%)')+'</th>'+cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
+ for(const row of rows){const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));table+='<tr><td class="lk" onclick=\\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\\'':'')+'>'+(a.length?fmt(a.length):'–')+'</td>').join('');table+='<td class="lk" onclick=\\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\\'><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';}
+ table+='</tbody><tfoot><tr><td><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1]));return '<td>'+fmt(a.length)+'</td>'}).join('')+'<td><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=table;
+}</script></body><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js");

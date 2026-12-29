@@ -911,6 +911,7 @@ function customRangeHome(keep){
  if(!keep){CR_GROUPS=[];CR_FROM=0;CR_TO=0;CR_DIV='';}
  $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Custom Range Summary</h2><p class="mu">Enter the overall physical progress range, then define your own groups. Summary data will appear only after you build it.</p><div class="fl"><label>Progress From (%) <input id="crFrom" type="number" min="0" max="100" value="'+(keep?CR_FROM:'')+'" placeholder="e.g. 0" style="max-width:130px"></label><label>Progress To (%) <input id="crTo" type="number" min="0" max="100" value="'+(keep?CR_TO:'')+'" placeholder="e.g. 33" style="max-width:130px"></label><button class="back" onclick="crSubmit()">Continue</button></div><div id="crAfter" hidden></div>';
  $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
+ if(keep&&CR_GROUPS.length){crRenderControls(true);crAppendSummaryControls(true);}
 }
 function crSubmit(){
  const fv=$('#crFrom').value,tv=$('#crTo').value,f=Number(fv),t=Number(tv);

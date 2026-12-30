@@ -967,6 +967,15 @@ function crOpen(filter){
  const p=document.createElement('p');p.className='mu';p.textContent=(f.progressFrom==null?'Progress '+CR_FROM+'–'+CR_TO+'%':'Progress '+f.progressFrom+'–'+f.progressTo+'%')+(CR_DIV?' · '+CR_DIV.toUpperCase():'')+' · Filtered works';if(h)h.insertAdjacentElement('afterend',p);
 }
 function crOpenTotal(){crOpen({});}
+function crExportBar(){return '<div class="fl" style="margin:10px 0"><button class="back" type="button" onclick="crExportSummary(\'copy\')">Copy</button><button class="back" type="button" onclick="crExportSummary(\'pdf\')">Download PDF</button><button class="back" type="button" onclick="crExportSummary(\'excel\')">Download Excel</button><span id="crExportMsg" class="mu" role="status"></span></div>'}
+function crExportSummary(action){
+ const table=$('#crMatrix table'),msg=$('#crExportMsg');if(!table||!msg)return;
+ const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{G[ri+','+ci]={v:(cell.innerText||cell.textContent||'').trim(),s:row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1}}));
+ const title='PH-53 '+($('#crType')?.selectedOptions?.[0]?.textContent||'Summary')+' Summary';
+ if(action==='copy'){cp(G,msg);return}
+ if(action==='pdf'){printGridPDF(G,title,msg);return}
+ if(action==='excel'){sv(title+'.xlsx',xlsx([['Summary',{G,M:[]}]]),msg);return}
+}
 function crRenderTable(){
  const W=crBase(),type=$('#crType')?.value||'custom',root=$('#crMatrix');window.__CR_TYPE=type;
  $('#crStats').textContent=W.length.toLocaleString('en-IN')+' works · Total Cost: ₹ '+W.reduce((a,r)=>a+(Number(r[6])||0),0).toLocaleString('en-IN',{maximumFractionDigits:2})+' Cr · Selected Progress: '+CR_FROM+'–'+CR_TO+'%';
@@ -981,7 +990,7 @@ function crRenderTable(){
    table+='<td class="lk" onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';
   }
   table+='</tbody><tfoot><tr class="sumrow"><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+agencies.map(code=>{const ag=CR_AGENCIES.find(a=>a.code===code),n=W.filter(r=>r[1]===ag.raw).length;return '<td class="'+(n?'lk':'z')+'" '+(n?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'>'+fmt(n)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';
-  root.innerHTML=table;return;
+  root.innerHTML=crExportBar()+table;return;
  }
  let rows=[],cols=[],rowKey,cellFilter;
  if(type==='division'){rows=CR_DIVISIONS.filter(d=>W.some(r=>String(r[2]).toLowerCase()===d.toLowerCase()));cols=[...new Set(W.map(r=>r[3]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));rowKey=r=>r[2];cellFilter=(row,col)=>({div:row,state:col});}
@@ -991,7 +1000,7 @@ function crRenderTable(){
  const rowWorks=row=>W.filter(r=>rowKey(r)===row);
  let table='<div class="sc"><table><thead><tr><th>'+(type==='division'?'Division':type==='year'?'Year':'Progress (%)')+'</th>'+cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
  for(const row of rows){const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));table+='<tr><td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\'':'')+'>'+(a.length?fmt(a.length):'–')+'</td>').join('');table+='<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';}
- table+='</tbody><tfoot><tr><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1])),filter=type==='division'?{state:col}:{raw:(CR_AGENCIES.find(x=>x.code===col)||{}).raw};return '<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(filter)+')\'':'')+'>'+fmt(a.length)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=table;
+ table+='</tbody><tfoot><tr><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1])),filter=type==='division'?{state:col}:{raw:(CR_AGENCIES.find(x=>x.code===col)||{}).raw};return '<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(filter)+')\'':'')+'>'+fmt(a.length)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=crExportBar()+table;
 }</script></body><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

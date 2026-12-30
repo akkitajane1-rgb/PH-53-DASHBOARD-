@@ -3,7 +3,11 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e9eef7;--mut:#9aa9c1;--bg:#0c1423;--card:#141f35;--line:#243453;--bar:#5b8de0;color-scheme:dark}}
 :root[data-theme="dark"]{--ink:#e9eef7;--mut:#9aa9c1;--bg:#0c1423;--card:#141f35;--line:#243453;--bar:#5b8de0;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:var(--blue);padding:20px 16px 0}
+header{background:var(--blue);padding:20px 16px 0;position:relative;overflow:hidden}
+.train-art{position:absolute;right:24px;top:34px;width:190px;height:86px;opacity:.92;pointer-events:none;filter:drop-shadow(0 3px 5px #0008);animation:train-glide 7s ease-in-out infinite alternate}
+@keyframes train-glide{from{transform:translateX(0)}to{transform:translateX(-9px)}}
+@media(max-width:560px){.train-art{width:112px;height:58px;right:8px;top:42px;opacity:.72}.brandline{max-width:68%;font-size:clamp(15px,4vw,22px)!important}}
+@media(prefers-reduced-motion:reduce){.train-art{animation:none}}
 .board{display:inline-block;background:var(--yel);color:#111;border:3px solid #111;box-shadow:0 0 0 3px var(--yel);padding:2px 22px;font:900 44px/1.1 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:1px;cursor:pointer;margin:3px}
 header p{color:#dbe6fa;margin:12px 0 16px}
 .rail{height:16px;margin:0 -16px;border-top:3px solid #d5dbe6;border-bottom:3px solid #d5dbe6;background:repeating-linear-gradient(90deg,#7a5a30 0 7px,transparent 7px 24px)}
@@ -279,7 +283,7 @@ header p{display:block;width:max-content;max-width:none;white-space:nowrap;overf
 @keyframes ph53-heading-marquee{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){header p{animation:none;transform:none}}
 </style><style>.works-list-scroll .wl.no-sn th:first-child,.works-list-scroll .wl.no-sn td:first-child{width:auto;min-width:120px;max-width:280px;padding-left:8px;padding-right:8px;text-align:left}</style></head><body>
-<header><div class="lamps"><i></i><i></i><i></i></div><div class="brandline" style="color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 4px #000,0 0 6px #000;font-family:'Barlow Condensed','Arial Narrow',Impact,system-ui,sans-serif!important;font-weight:400!important;-webkit-text-stroke:0">WESTERN RAILWAY</div><div class="board" id="hm" role="button" tabindex="0" title="Home">PH-53</div><p>CUSTOMER AMENITIES · WORKS MONITORING DASHBOARD</p><div class="rail"></div></header>
+<header><div class="lamps"><i></i><i></i><i></i></div><div class="brandline" style="color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 4px #000,0 0 6px #000;font-family:'Barlow Condensed','Arial Narrow',Impact,system-ui,sans-serif!important;font-weight:400!important;-webkit-text-stroke:0">WESTERN RAILWAY</div><div class="board" id="hm" role="button" tabindex="0" title="Home">PH-53</div><svg class="train-art" viewBox="0 0 240 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M8 92H232M28 98H220" stroke="#d6dce8" stroke-width="3" opacity=".8"/><path d="M18 92l8 6m16-6 8 6m16-6 8 6m16-6 8 6m16-6 8 6m16-6 8 6m16-6 8 6m16-6 8 6m16-6 8 6" stroke="#d6dce8" stroke-width="2"/><path d="M28 67V43q0-8 9-8h109q10 0 17 8l24 24v20H28z" fill="#e8b85c" stroke="#f7e6b4" stroke-width="3"/><path d="M40 43h28v19H40zm35 0h28v19H75zm35 0h28v19h-28z" fill="#16375e" stroke="#b8d6f0" stroke-width="2"/><path d="M150 43h10l19 20h-29z" fill="#17375b" stroke="#b8d6f0" stroke-width="2"/><path d="M20 68h171v10H20z" fill="#c8102e"/><path d="M28 80h166v8H28z" fill="#e9eef7"/><circle cx="62" cy="88" r="10" fill="#111827" stroke="#aeb9cc" stroke-width="3"/><circle cx="158" cy="88" r="10" fill="#111827" stroke="#aeb9cc" stroke-width="3"/><circle cx="62" cy="88" r="3" fill="#dce5f2"/><circle cx="158" cy="88" r="3" fill="#dce5f2"/><path d="M194 70l12 8-12 8z" fill="#e8b85c" stroke="#f7e6b4" stroke-width="2"/></svg><p>CUSTOMER AMENITIES · WORKS MONITORING DASHBOARD</p><div class="rail"></div></header>
 <main>
 <div id="cloudLoading" class="cloud-loading">Loading the latest data from the cloud...</div>
 <section id="home"><div class="kp" id="kp"></div><div class="mini" id="mini"></div><h2>Menu</h2><div id="ls"></div></section>

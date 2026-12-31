@@ -1,9 +1,10 @@
-const CACHE_NAME = "ph53-dashboard-v165";
+const CACHE_NAME = "ph53-dashboard-v166";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./PH53_Railway_Dashboard_Firebase.html",
+  "./ph53-header-banner.webp",
   "./manifest.webmanifest",
   "./icon.svg",
   "./file_00000000e75c81faa868716fbd2795e0.png",

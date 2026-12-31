@@ -989,8 +989,8 @@ function crExportSummary(action){
 }
 function crRenderTable(){
  const W=crBase(),type=$('#crType')?.value||'custom',root=$('#crMatrix');window.__CR_TYPE=type;
- $('#crStats').textContent=W.length.toLocaleString('en-IN')+' works · Total Cost: ₹ '+costFmt(W.reduce((a,r)=>a+(Number(r[6])||0),0))+' Cr · Selected Progress: '+CR_FROM+'–'+CR_TO+'%';
  const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0}),cost=a=>a.reduce((s,r)=>s+(Number(r[6])||0),0),costFmt=n=>Number(n||0).toFixed(2);
+ $('#crStats').textContent=W.length.toLocaleString('en-IN')+' works · Total Cost: ₹ '+costFmt(W.reduce((a,r)=>a+(Number(r[6])||0),0))+' Cr · Selected Progress: '+CR_FROM+'–'+CR_TO+'%';
  const agencies=CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw)).map(a=>a.code);
  if(type==='custom'){
   let table='<div class="sc"><table><thead><tr><th>Executing Agency</th>'+CR_GROUPS.map(g=>'<th>'+g.from+'–'+g.to+'%</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';

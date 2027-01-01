@@ -918,8 +918,9 @@ function crOpenCombined(){
  const back=$('#dt').querySelector('button.back');if(back)back.onclick=()=>crBackFromCombined();
  const heading=$('#dt h2');if(heading){const p=heading.nextElementSibling;if(p)p.textContent='Custom progress range '+CR_FROM+'–'+CR_TO+'% · '+p.textContent;}
 }
+function crTypeChange(){const type=$('#crType')?.value;if(type==='combined'){crOpenCombined();return;}crRenderTable();}
 function crBackFromCombined(){
- if(CR_FULL_D){D=CR_FULL_D;CR_FULL_D=null;}CR_COMBINED_MODE=false;S.extra=null;crBackToSummary();
+ if(CR_FULL_D){D=CR_FULL_D;CR_FULL_D=null;}CR_COMBINED_MODE=false;S.extra=null;window.__CR_TYPE='custom';crBackToSummary();
 }
 function customRangeHome(keep){
  window.__PH53_YEARWISE_STANDALONE=false;
@@ -936,7 +937,7 @@ function crSubmit(){
 }
 function crRenderControls(keep){
  const root=$('#crAfter');root.hidden=false;
- root.innerHTML='<hr><h3>Define Your Own Progress Ranges</h3><p class="mu">Add ranges in order. They must cover the selected range exactly, without gaps or overlaps. Empty groups will also appear with 0 works.</p><div id="crGroupRows"></div><div class="fl"><button class="back" onclick="crAddGroup()">＋ Add Range</button><button class="back" onclick="crBuildSummary()">Build Summary</button><button class="back" onclick="crOpenCombined()">Build Combined Summary</button></div><p class="mu">Combined Summary will use the selected overall progress range ('+CR_FROM+'–'+CR_TO+'%).</p><p id="crValidation" class="mu"></p>';
+ root.innerHTML='<hr><h3>Define Your Own Progress Ranges</h3><p class="mu">Add ranges in order. They must cover the selected range exactly, without gaps or overlaps. Empty groups will also appear with 0 works.</p><div id="crGroupRows"></div><div class="fl"><button class="back" onclick="crAddGroup()">＋ Add Range</button><button class="back" onclick="crBuildSummary()">Build Summary</button></div><p id="crValidation" class="mu"></p>';
  if(keep&&CR_GROUPS.length)CR_GROUPS.forEach(g=>crAddGroup(g.from,g.to));else crAddGroup();
 }
 function crAddGroup(from,to){
@@ -963,7 +964,7 @@ function crBuildSummary(){
 }
 function crAppendSummaryControls(restore){
  const root=$('#crAfter');
- root.insertAdjacentHTML('beforeend','<hr><div class="fl"><label>Division (Optional) <select id="crDivision" onchange="CR_DIV=this.value;crRenderTable()"><option value="">All Divisions</option>'+CR_DIVISIONS.map(d=>'<option value="'+crEsc(d)+'">'+crEsc(d.toUpperCase())+'</option>').join('')+'</select></label><label>Summary <select id="crType" onchange="crRenderTable()"><option value="custom">Custom Progress Ranges</option><option value="division">Division-wise</option><option value="progress">Progress-wise</option><option value="year">Year-wise</option></select></label></div><p id="crStats" class="mu"></p><div id="crMatrix"></div>');
+ root.insertAdjacentHTML('beforeend','<hr><div class="fl"><label>Division (Optional) <select id="crDivision" onchange="CR_DIV=this.value;crRenderTable()"><option value="">All Divisions</option>'+CR_DIVISIONS.map(d=>'<option value="'+crEsc(d)+'">'+crEsc(d.toUpperCase())+'</option>').join('')+'</select></label><label>Summary <select id="crType" onchange="crTypeChange()"><option value="custom">Custom Progress Ranges</option><option value="division">Division-wise</option><option value="progress">Progress-wise</option><option value="year">Year-wise</option><option value="combined">Combined Summary</option></select></label></div><p id="crStats" class="mu"></p><div id="crMatrix"></div>');
  if(restore){$('#crDivision').value=CR_DIV||'';$('#crType').value=window.__CR_TYPE||'custom';}
  crRenderTable();
 }

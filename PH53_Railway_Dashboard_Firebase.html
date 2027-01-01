@@ -458,7 +458,7 @@ function combinedSummary(){
  html+='</tbody><tfoot><tr><td colspan="2"><b>Grand Total</b></td>'+grand.map(v=>'<td><b>'+n0(v)+'</b></td>').join('')+'<td><b>'+n0(grandTotal)+'</b></td></tr></tfoot></table></div><p class="mu">Grand Total: '+n0(grandTotal)+' works</p>';
  $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)
 }
-function sums(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p><button class="opt" onclick="customRangeHome()"><i class="tl">📈</i><div><b>Custom Range Summary</b><small>Progress range with Division-wise, Progress-wise and Year-wise matrices</small></div><em>Open</em></button>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+`<button class="opt" onclick="combinedSummary()"><i class="tl">📊</i><div><b>Combined Summary</b><small>Executing Agency × Year of Sanction × Physical Progress</small></div><em>Open</em></button>`+dlui();
+function sums(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p><button class="opt" onclick="customRangeHome()"><i class="tl">📈</i><div><b>Custom Range Summary</b><small>Progress range with Division-wise, Progress-wise and Year-wise matrices</small></div><em>Open</em></button>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+``+dlui();
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 const FN={nm:'short name of work',yr:'year of sanction',pb:'pb item (pb,lb,drm)',dv:'division',st:'state',ag:'executing agency rly',co:'current cost',pr:'%age phy. progress'};
 function build(W){const S=(a,f)=>a.reduce((x,r)=>x+f(r),0),ou=(i,p)=>{const s=new Set(W.map(r=>r[i]));return p.filter(x=>s.has(x)).concat([...s].filter(x=>!p.includes(x)).sort())};
@@ -912,7 +912,16 @@ function crEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 function crAgency(r){const a=CR_AGENCIES.find(x=>x.raw===r[1]);return a?a.code:r[1]}
 function crDivision(r){return String(r[2]||'').toUpperCase()}
 function crBase(){return (D.w||[]).filter(r=>Number(r[7])>=CR_FROM&&Number(r[7])<=CR_TO&&(!CR_DIV||String(r[2])===CR_DIV))}
-let CR_GROUPS=[];
+let CR_GROUPS=[];let CR_FULL_D=null,CR_COMBINED_MODE=false;
+function crOpenCombined(){
+ CR_FULL_D=D;CR_COMBINED_MODE=true;D=build(crBase());combinedSummary();
+ const back=$('#dt').querySelector('button.back');if(back)back.onclick=()=>crBackFromCombined();
+ const heading=$('#dt h2');if(heading){const p=heading.nextElementSibling;if(p)p.textContent='Custom progress range '+CR_FROM+'–'+CR_TO+'% · '+p.textContent;}
+}
+function crTypeChange(){const type=$('#crType')?.value;if(type==='combined'){crOpenCombined();return;}crRenderTable();}
+function crBackFromCombined(){
+ if(CR_FULL_D){D=CR_FULL_D;CR_FULL_D=null;}CR_COMBINED_MODE=false;S.extra=null;window.__CR_TYPE='custom';crBackToSummary();
+}
 function customRangeHome(keep){
  window.__PH53_YEARWISE_STANDALONE=false;
  if(!keep){CR_GROUPS=[];CR_FROM=0;CR_TO=0;CR_DIV='';}
@@ -955,7 +964,7 @@ function crBuildSummary(){
 }
 function crAppendSummaryControls(restore){
  const root=$('#crAfter');
- root.insertAdjacentHTML('beforeend','<hr><div class="fl"><label>Division (Optional) <select id="crDivision" onchange="CR_DIV=this.value;crRenderTable()"><option value="">All Divisions</option>'+CR_DIVISIONS.map(d=>'<option value="'+crEsc(d)+'">'+crEsc(d.toUpperCase())+'</option>').join('')+'</select></label><label>Summary <select id="crType" onchange="crRenderTable()"><option value="custom">Custom Progress Ranges</option><option value="division">Division-wise</option><option value="progress">Progress-wise</option><option value="year">Year-wise</option></select></label></div><p id="crStats" class="mu"></p><div id="crMatrix"></div>');
+ root.insertAdjacentHTML('beforeend','<hr><div class="fl"><label>Division (Optional) <select id="crDivision" onchange="CR_DIV=this.value;crRenderTable()"><option value="">All Divisions</option>'+CR_DIVISIONS.map(d=>'<option value="'+crEsc(d)+'">'+crEsc(d.toUpperCase())+'</option>').join('')+'</select></label><label>Summary <select id="crType" onchange="crTypeChange()"><option value="custom">Custom Progress Ranges</option><option value="division">Division-wise</option><option value="progress">Progress-wise</option><option value="year">Year-wise</option><option value="combined">Combined Summary</option></select></label></div><p id="crStats" class="mu"></p><div id="crMatrix"></div>');
  if(restore){$('#crDivision').value=CR_DIV||'';$('#crType').value=window.__CR_TYPE||'custom';}
  crRenderTable();
 }

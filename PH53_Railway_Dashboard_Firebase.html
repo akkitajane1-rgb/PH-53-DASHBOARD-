@@ -414,9 +414,9 @@ A.forEach((row,ri)=>row.forEach((v,ci)=>G[ri+','+ci]={v,s:ri===0?2:ri===A.length
 const msg=$('#dsm');
 if(action==='copy'){await cp(G,msg);return}if(action==='pdf'){printGridPDF(G,'PH-53 '+title,msg);return}
 const name='PH-53 '+title+'.xlsx',blob=xlsx([[title.replace(/ x /g,' x '),{G,M:[]}]]);await sv(name,blob,msg)}
-function combinedWorks(agency,year,bucket){works(null,'combinedSummary()');S.extra=r=>(!agency||r[1]===agency)&&(!year||String(r[4])===String(year))&&(bucket==null||(()=>{const B=[25,50,75,95,96,97,98,99],n=B.findIndex(x=>Number(r[7])<=x);return(n<0?8:n)===bucket})());wl();const back=$('#dt').querySelector('button.back');if(back)back.onclick=()=>combinedSummary()}
+function combinedWorks(agency,year,bucket){works(null,CR_COMBINED_MODE?'crBackFromCombined()':'combinedSummary()');S.extra=r=>(!CR_COMBINED_MODE||(Number(r[7])>=CR_FROM&&Number(r[7])<=CR_TO&&(!CR_DIV||String(r[2])===CR_DIV)))&&(!agency||r[1]===agency)&&(!year||String(r[4])===String(year))&&(bucket==null||(()=>{const B=[25,50,75,95,96,97,98,99],n=B.findIndex(x=>Number(r[7])<=x);return(n<0?8:n)===bucket})());wl();const back=$('#dt').querySelector('button.back');if(back)back.onclick=()=>CR_COMBINED_MODE?crBackFromCombined():combinedSummary()}
 function combinedExportRows(){
- const W=D.w,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
+ const W=CR_COMBINED_MODE?CR_COMBINED_W:D.w,B=[25,50,75,95,96,97,98,99],BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
  const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
  const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES'];
  const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().startsWith('DRM/')?x.toUpperCase().slice(4):x.toUpperCase();const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
@@ -445,7 +445,7 @@ function combinedExport(mode){
  sv('PH-53 Combined Summary.xlsx',xlsx([['Combined Summary',{G,M:merges}]]),msg);
 }
 function combinedSummary(){
- const W=D.w, B=[25,50,75,95,96,97,98,99], BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
+ const W=CR_COMBINED_MODE?CR_COMBINED_W:D.w, B=[25,50,75,95,96,97,98,99], BL=['0-25%','26-50%','51-75%','76-95%','96%','97%','98%','99%','100%'];
  const bucket=r=>{const n=B.findIndex(x=>Number(r[7])<=x);return n<0?8:n};
  const agencySequence=['BCT','BRC','RTM','ADI','RJT','BVP','CAO/C','RLDA','RITES']; const agencies=[...new Set(W.map(r=>String(r[1]||'').trim()).filter(Boolean))].sort((a,b)=>{const rank=x=>{const v=x.toUpperCase().replace(/^DRM\//,'');const i=agencySequence.indexOf(v);return i<0?agencySequence.length:i};return rank(a)-rank(b)||a.localeCompare(b,'en',{numeric:true,sensitivity:'base'})});
  const yearBase=D.v[1].rows||[], years=[...yearBase.filter(y=>W.some(r=>String(r[4])===String(y))),...new Set(W.map(r=>String(r[4]||'').trim()).filter(y=>y&&!yearBase.includes(y)))];
@@ -912,15 +912,15 @@ function crEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 function crAgency(r){const a=CR_AGENCIES.find(x=>x.raw===r[1]);return a?a.code:r[1]}
 function crDivision(r){return String(r[2]||'').toUpperCase()}
 function crBase(){return (D.w||[]).filter(r=>Number(r[7])>=CR_FROM&&Number(r[7])<=CR_TO&&(!CR_DIV||String(r[2])===CR_DIV))}
-let CR_GROUPS=[];let CR_FULL_D=null,CR_COMBINED_MODE=false;
+let CR_GROUPS=[];let CR_FULL_D=null,CR_COMBINED_MODE=false,CR_COMBINED_W=[];
 function crOpenCombined(){
- CR_FULL_D=D;CR_COMBINED_MODE=true;D=build(crBase());combinedSummary();
+ CR_FULL_D=D;CR_COMBINED_MODE=true;CR_COMBINED_W=crBase().slice();D=build(CR_COMBINED_W);combinedSummary();
  const back=$('#dt').querySelector('button.back');if(back)back.onclick=()=>crBackFromCombined();
  const heading=$('#dt h2');if(heading){const p=heading.nextElementSibling;if(p)p.textContent='Custom progress range '+CR_FROM+'–'+CR_TO+'% · '+p.textContent;}
 }
 function crTypeChange(){const type=$('#crType')?.value;if(type==='combined'){crOpenCombined();return;}crRenderTable();}
 function crBackFromCombined(){
- if(CR_FULL_D){D=CR_FULL_D;CR_FULL_D=null;}CR_COMBINED_MODE=false;S.extra=null;window.__CR_TYPE='custom';crBackToSummary();
+ if(CR_FULL_D){D=CR_FULL_D;CR_FULL_D=null;}CR_COMBINED_MODE=false;CR_COMBINED_W=[];S.extra=null;window.__CR_TYPE='custom';crBackToSummary();
 }
 function customRangeHome(keep){
  window.__PH53_YEARWISE_STANDALONE=false;

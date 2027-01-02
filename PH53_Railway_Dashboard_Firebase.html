@@ -1113,7 +1113,9 @@ function twShowSummary(mode,summaryIndex){
   const totals=d.cols.map(col=>base.filter(r=>d.col(r)===col));
   html+='</tbody><tfoot><tr><td><b>Total</b></td>'+totals.map(a=>'<td><b>'+(mode==='target'?fmt(a.length):crCountHTML(a))+'</b></td>').join('')+'<td><b>'+(mode==='target'?fmt(base.length):crCountHTML(base))+'</b></td></tr></tfoot></table></div>';
  }
- $('#dt').innerHTML=html.replace('<h2>'+crEsc(selected.title)+'</h2>','<div class="fl" style="display:flex!important;flex-wrap:wrap;gap:9px;margin:12px 0;padding:12px;border:1px solid #d9ad55;border-radius:10px"><button type="button" class="back" onclick="twSummaryExport(\'copy\')">Copy</button><button type="button" class="back" onclick="twSummaryExport(\'pdf\')">Download PDF</button><button type="button" class="back" onclick="twSummaryExport(\'excel\')">Download Excel</button><span id="twSummaryExportMsg" class="mu" role="status"></span></div><h2>'+crEsc(selected.title)+'</h2>');$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
+ const toolbar='<div class="fl" style="display:flex!important;flex-wrap:wrap;gap:9px;margin:12px 0;padding:12px;border:1px solid #d9ad55;border-radius:10px"><button type="button" class="back" onclick="twSummaryExport(&quot;copy&quot;)">Copy</button><button type="button" class="back" onclick="twSummaryExport(&quot;pdf&quot;)">Download PDF</button><button type="button" class="back" onclick="twSummaryExport(&quot;excel&quot;)">Download Excel</button><span id="twSummaryExportMsg" class="mu" role="status"></span></div>';
+ html=html.replace('</p><h2>','</p>'+toolbar+'<h2>');
+ $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
 }
 function twOpenSummary(mode,id){const el=$('#'+id);if(el)twShowSummary(mode,Number(el.value));}
 function twSummaryExport(action){

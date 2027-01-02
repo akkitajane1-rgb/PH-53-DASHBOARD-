@@ -1160,7 +1160,7 @@ function twSummaryExport(action){
 }
 function twRenderList(){
  const root=$('#twList');if(!root)return;root.hidden=false;root.removeAttribute('hidden');
- root.innerHTML='<h2>Edit Target Works ('+CR_TARGETS.length+')</h2><p class="mu">Edit Target Works details below. Main Works List will not be changed.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
+ root.innerHTML='<h2>Edit / Delete Works ('+CR_TARGETS.length+')</h2><p class="mu">Save updates the linked Main Work details. Delete removes the same Work from both Main Works List and Target Works for everyone.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button> <button type="button" style="background:#b42318;color:#fff;border:0;border-radius:8px;padding:8px 12px" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
 }
 async function twSaveEdit(i){
  const t=CR_TARGETS[i];if(!t)return;
@@ -1207,7 +1207,33 @@ async function twUpload(){
  }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
 }
 function twEdit(){twRenderList();const root=$('#twList');if(root){root.hidden=false;root.removeAttribute('hidden');root.scrollIntoView({behavior:'smooth',block:'start'})}const msg=$('#twMsg');if(msg)msg.textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}
-function twDelete(){const msg=$('#twMsg');if(msg)msg.textContent='Target Works cannot be deleted from this screen. Remove a work through the authorized Main Works List update process.';}
+async function twDelete(i){
+ const target=CR_TARGETS[i];if(!target)return;
+ if(!confirm('Delete this Work from BOTH Target Works and Main Works List for all users? The previous Main Works data will be saved in Update History.'))return;
+ const msg=$('#twEditMsg');if(msg)msg.textContent='Checking shared Main Works data...';
+ let signed=false,signOut=null;
+ try{
+  const latest=await readExistingCloud();
+  const matches=latest.rows.map((r,index)=>({r,index})).filter(x=>twMainKey(x.r)===target.key);
+  if(matches.length!==1)throw new Error(matches.length?'More than one matching Main Work was found. No changes were made.':'Matching Main Work was not found. No changes were made.');
+  if(latest.rows.length<=1)throw new Error('The last remaining Main Work cannot be deleted.');
+  await ensureAdmin();signed=true;
+  const authMod=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+  signOut=()=>authMod.signOut(FB_AUTH);
+  const next=latest.rows.slice();next.splice(matches[0].index,1);
+  if(msg)msg.textContent='Deleting the linked Work from shared Main Works data...';
+  const result=await save(next,latest.rows,latest.cols,latest.cols);
+  if(result.startsWith('Cloud save failed:'))throw new Error(result);
+  const shared=await readCloudDoc('ph53/targets');
+  const current=shared.exists&&typeof shared.data().r==='string'?JSON.parse(shared.data().r):CR_TARGETS;
+  const filtered=(Array.isArray(current)?current:[]).filter(x=>x.key!==target.key);
+  await twWriteShared(filtered,true);
+  CR_TARGETS=filtered;twPersist();D=build(next);if(latest.cols.length)D.cols=latest.cols;paint();
+  twRenderList();
+  const saved=$('#twEditMsg');if(saved)saved.textContent='Deleted from Main Works List and Target Works. The change is saved to shared Firebase and will sync for all users.';
+ }catch(e){const current=$('#twEditMsg');if(current)current.textContent='Delete failed: '+(e.message||e)+'.';}
+ finally{if(signed&&FB_AUTH?.currentUser){try{if(!signOut){const authMod=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');signOut=()=>authMod.signOut(FB_AUTH)}await signOut()}catch(e){}}}
+}
 
 </script></body><script>
 if ("serviceWorker" in navigator) {

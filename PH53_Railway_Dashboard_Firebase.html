@@ -513,6 +513,8 @@ async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1
  const m=await readCloudDoc('ph53/meta');
  if(m.exists){const meta=m.data();LAST_UPDATED=meta.t||0;const parts=await Promise.all(Array.from({length:Number(meta.n)||0},(_,i)=>readCloudDoc('ph53/c'+i)));let W=[];for(const part of parts)if(part.exists)W=W.concat(JSON.parse(part.data().r));if(W.length){D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}paint();cloudReady();CLOUD_DATA_LOADED=true}else cloudLoading('No works data is available in the cloud. Please ask the Admin to save the data.',true)}else cloudLoading('No data is available in the cloud. Please ask the Admin to save the data.',true);
  clearTimeout(cloudInitWatchdog);
+ // Load shared Target Works before the dashboard becomes interactive.
+ try{const tw=await readCloudDoc('ph53/targets');if(tw.exists){const raw=tw.data().r;const parsed=typeof raw==='string'?JSON.parse(raw):[];if(Array.isArray(parsed)){CR_TARGETS=parsed;try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS))}catch(e){}}}}catch(twLoadError){console.error('Shared Target Works load failed:',twLoadError)}
  // Firebase SDK is only needed for Admin sign-in, saving, history and live sync.
  const [appMod,authMod,fsMod]=await Promise.all([
   import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
@@ -522,6 +524,18 @@ async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1
  const app=appMod.initializeApp(firebaseConfig),db=fsMod.getFirestore(app);FB_AUTH=authMod.getAuth(app);
  DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return{get:()=>readCloudDoc(path),set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
  FB_READY=true;
+ fsMod.onSnapshot(fsMod.doc(db,'ph53','targets'),snap=>{
+  try{
+   if(!snap.exists())return;
+   const data=snap.data(),parsed=typeof data.r==='string'?JSON.parse(data.r):[];
+   if(!Array.isArray(parsed))return;
+   CR_TARGETS=parsed;
+   try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS))}catch(e){}
+   if(document.querySelector('#wr'))wl();
+   if(document.querySelector('#crMatrix'))crRenderTable();
+   if(document.querySelector('#twList')&&!document.querySelector('#twList').hidden)twRenderList();
+  }catch(e){console.error('Shared Target Works live sync failed:',e)}
+ },e=>console.error('Shared Target Works listener failed:',e));
  let liveSyncRun=0;
  fsMod.onSnapshot(fsMod.doc(db,'ph53/meta'),async snap=>{
   const run=++liveSyncRun;
@@ -876,9 +890,10 @@ async function persistExistingChange(index,original,t,updated,mode,signOut){
   const result=await save(next,latest.rows,latest.cols,latest.cols);
   if(result.startsWith('Cloud save failed:'))throw new Error(result);
   if(deletedTargetKey){
-   const before=CR_TARGETS.length;
-   CR_TARGETS=CR_TARGETS.filter(t=>t.key!==deletedTargetKey);
-   if(CR_TARGETS.length!==before)twPersist();
+   const shared=await readCloudDoc('ph53/targets');
+   const latestTargets=shared.exists&&typeof shared.data().r==='string'?JSON.parse(shared.data().r):CR_TARGETS;
+   const filtered=latestTargets.filter(x=>x.key!==deletedTargetKey);
+   if(filtered.length!==latestTargets.length){await twWriteShared(filtered,true);CR_TARGETS=filtered;twPersist()}
   }
   D=build(next);if(latest.cols.length)D.cols=latest.cols;paint();
   await signOut();
@@ -1067,7 +1082,19 @@ function crRenderTable(){
 const TW_STORAGE_KEY='ph53_test_target_works_v1';
 let CR_TARGETS=(()=>{try{const v=JSON.parse(localStorage.getItem(TW_STORAGE_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}})();
 let CR_TARGET_MATCHES=[];
-function twPersist(){try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS));return true}catch(e){console.warn('Target Works local save failed',e);return false}}
+function twPersist(){try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS));return true}catch(e){console.warn('Target Works local cache save failed',e);return false}}
+async function twWriteShared(records,alreadyAuthenticated=false){
+ if(!DB||!FB_READY)throw new Error('Firebase is not connected. Refresh the Dashboard and try again.');
+ let signedHere=false;
+ try{
+  if(!alreadyAuthenticated){await ensureAdmin();signedHere=true}
+  const clean=Array.isArray(records)?records:[];
+  await DB.doc('ph53/targets').set({r:JSON.stringify(clean),t:Date.now()});
+  return true;
+ }finally{
+  if(signedHere&&FB_AUTH?.currentUser){const authMod=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');await authMod.signOut(FB_AUTH)}
+ }
+}
 window.addEventListener('storage',e=>{if(e.key===TW_STORAGE_KEY){try{const v=JSON.parse(e.newValue||'[]');CR_TARGETS=Array.isArray(v)?v:[];if(document.querySelector('#wr'))wl();if(document.querySelector('#crMatrix'))crRenderTable();}catch(err){console.warn('Target Works sync failed',err)}}});
 const twNorm=v=>String(v??'').toUpperCase().replace(/&/g,'AND').replace(/[^A-Z0-9]/g,'').trim();
 const twKey=(name,div,agency)=>[twNorm(name),twNorm(div),twNorm(agency)].join('::');
@@ -1136,7 +1163,7 @@ function twRenderList(){
  const root=$('#twList');if(!root)return;root.hidden=false;root.removeAttribute('hidden');
  root.innerHTML='<h2>Edit Target Works ('+CR_TARGETS.length+')</h2><p class="mu">Edit Target Works details below. Main Works List will not be changed.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
 }
-function twSaveEdit(i){
+async function twSaveEdit(i){
  const t=CR_TARGETS[i];if(!t)return;
  const name=$('#twName_'+i)?.value.trim(),division=$('#twDiv_'+i)?.value.trim(),agency=$('#twAgency_'+i)?.value.trim();
  const msg=$('#twEditMsg');
@@ -1145,8 +1172,10 @@ function twSaveEdit(i){
  if(CR_TARGETS.some((x,j)=>j!==i&&x.key===key)){if(msg)msg.textContent='This Target Work already exists.';return}
  const match=(D.w||[]).filter(r=>twMainKey(r)===key);
  if(match.length!==1){if(msg)msg.textContent='Details must match exactly one Main Works List record.';return}
- CR_TARGETS[i]={key,name:match[0][0],division:match[0][2],agency:match[0][1]};
- twPersist();twRenderList();const saved=$('#twEditMsg');if(saved)saved.textContent='Target Work updated successfully. Main Works List was not changed.';
+ const next=CR_TARGETS.slice();next[i]={key,name:match[0][0],division:match[0][2],agency:match[0][1]};
+ if(msg)msg.textContent='Saving shared Target Works...';
+ try{await twWriteShared(next);CR_TARGETS=next;twPersist();twRenderList();const saved=$('#twEditMsg');if(saved)saved.textContent='Target Work updated in shared Firebase data. Main Works List was not changed.'}
+ catch(e){if(msg)msg.textContent='Target Work was not saved: '+(e.message||e)}
 }
 async function twUpload(){
  const file=$('#twFile')?.files?.[0],msg=$('#twMsg');if(!file){msg.textContent='Please select the Target Works Excel file.';return}
@@ -1172,8 +1201,10 @@ async function twUpload(){
    }
   }
   if(!records.length){msg.textContent='No unique matches found. '+issues.slice(0,5).join(' | ');return}
+  msg.textContent='Saving Target Works to shared Firebase...';
+  await twWriteShared(records);
   CR_TARGETS=records;CR_TARGET_MATCHES=issues;twPersist();twRenderList();
-  msg.textContent='Loaded '+records.length+' uniquely matched Target Works. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
+  msg.textContent='Saved '+records.length+' uniquely matched Target Works to shared Firebase. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
  }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
 }
 function twEdit(){twRenderList();const root=$('#twList');if(root){root.hidden=false;root.removeAttribute('hidden');root.scrollIntoView({behavior:'smooth',block:'start'})}const msg=$('#twMsg');if(msg)msg.textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}

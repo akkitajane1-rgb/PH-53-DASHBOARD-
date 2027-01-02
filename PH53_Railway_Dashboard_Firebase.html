@@ -1110,8 +1110,19 @@ function twShowSummary(mode,summaryIndex){
 }
 function twRenderList(){
  const root=$('#twList');if(!root)return;
- const matched=CR_TARGETS.length;
- root.innerHTML='<h2>Current Target Works ('+matched+')</h2><p class="mu">Matched target works are shown below. Deleting one here also removes its matching work from the Main Works List in this test session, after confirmation.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td style="white-space:normal;text-align:left">'+crEsc(t.name)+'</td><td>'+crEsc(t.division)+'</td><td>'+crEsc(t.agency)+'</td><td><button class="back" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div>';
+ root.innerHTML='<h2>Edit Target Works ('+CR_TARGETS.length+')</h2><p class="mu">Edit Target Works details below. Main Works List will not be changed.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
+}
+function twSaveEdit(i){
+ const t=CR_TARGETS[i];if(!t)return;
+ const name=$('#twName_'+i)?.value.trim(),division=$('#twDiv_'+i)?.value.trim(),agency=$('#twAgency_'+i)?.value.trim();
+ const msg=$('#twEditMsg');
+ if(!name||!division||!agency){if(msg)msg.textContent='All three fields are required.';return}
+ const key=twKey(name,division,agency);
+ if(CR_TARGETS.some((x,j)=>j!==i&&x.key===key)){if(msg)msg.textContent='This Target Work already exists.';return}
+ const match=(D.w||[]).filter(r=>twMainKey(r)===key);
+ if(match.length!==1){if(msg)msg.textContent='Details must match exactly one Main Works List record.';return}
+ CR_TARGETS[i]={key,name:match[0][0],division:match[0][2],agency:match[0][1]};
+ twPersist();twRenderList();
 }
 async function twUpload(){
  const file=$('#twFile')?.files?.[0],msg=$('#twMsg');if(!file){msg.textContent='Please select the Target Works Excel file.';return}
@@ -1141,7 +1152,7 @@ async function twUpload(){
   msg.textContent='Loaded '+records.length+' uniquely matched Target Works. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
  }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
 }
-function twEdit(){twRenderList();$('#twMsg').textContent='Select Delete beside a Target Work. The matching Main List record will also be removed in this test session.'}
+function twEdit(){twRenderList();$('#twMsg').textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}
 function twDelete(i){
  const t=CR_TARGETS[i];if(!t)return;
  if(!confirm('Delete "'+t.name+'" from Target Works AND remove the matching record from the Main Works List in this test session? This cannot be undone after leaving this page.'))return;

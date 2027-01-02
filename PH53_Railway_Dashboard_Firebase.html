@@ -614,7 +614,7 @@ function cleanExcelNumber(x){
  }
  return s.replace(/\.0+$/,'');
 }
-async function readX(buf){
+async async function readX(buf){
  const F=await unz(buf),X=async n=>F[n]?new DOMParser().parseFromString(new TextDecoder().decode(await F[n]()),'text/xml'):null,tg={},out=[];
  const sd=await X('xl/sharedStrings.xml'),ss=sd?[...sd.getElementsByTagName('si')].map(s=>[...s.getElementsByTagName('t')].map(t=>t.textContent).join('')):[],wb=await X('xl/workbook.xml'),rl=await X('xl/_rels/workbook.xml.rels'),st=await X('xl/styles.xml'),nf={};
  if(st){[...st.getElementsByTagName('numFmt')].forEach(x=>nf[x.getAttribute('numFmtId')]=x.getAttribute('formatCode')||'')}

@@ -544,7 +544,7 @@ async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1
    const meta=snap.data();LAST_UPDATED=meta.t||0;const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();let latest=[];
    for(let i=0;i<meta.n;i++){const part=await DB.doc('ph53/c'+i).get();if(part.exists)latest=latest.concat(JSON.parse(part.data().r))}
    if(run!==liveSyncRun||!latest.length)return;
-   D=build(latest);if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}paint();cloudReady();
+   D=build(latest);if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}paint();if(document.querySelector('#crMatrix'))crRenderTable();if(document.querySelector('#wr'))wl();cloudReady();
   }catch(syncError){console.error('Firebase live sync failed:',syncError)}
  },syncError=>console.error('Firebase live sync listener failed:',syncError));
  }catch(e){clearTimeout(cloudInitWatchdog);console.error('Firebase init failed:',e);if(!CLOUD_DATA_LOADED)cloudLoading('Cloud connection is unavailable. Check your internet connection and refresh the page.',true)}
@@ -1077,8 +1077,7 @@ function crRenderTable(){
  for(const row of rows){const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));table+='<tr><td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\'':'')+'>'+(a.length?crCountHTML(a):'–')+'</td>').join('');table+='<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crCountHTML(rw)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';}
  table+='</tbody><tfoot><tr><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1])),filter=type==='division'?{state:col}:{raw:(CR_AGENCIES.find(x=>x.code===col)||{}).raw};return '<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(filter)+')\'':'')+'>'+crCountHTML(a)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+crCountHTML(W)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=crExportBar()+table;
 }
-/* Target Works — isolated test implementation. All edits remain in this browser session;
-   this test build never writes Target/Main List changes to Firebase. */
+/* Target Works — shared Firebase data with a local cache for fast rendering. */
 const TW_STORAGE_KEY='ph53_test_target_works_v1';
 let CR_TARGETS=(()=>{try{const v=JSON.parse(localStorage.getItem(TW_STORAGE_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}})();
 let CR_TARGET_MATCHES=[];

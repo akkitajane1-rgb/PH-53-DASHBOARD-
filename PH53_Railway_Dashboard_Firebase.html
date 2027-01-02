@@ -279,6 +279,8 @@ header{overflow:hidden}
 header p{display:block;width:max-content;max-width:none;white-space:nowrap;overflow:visible;animation:ph53-heading-marquee 24s linear infinite;will-change:transform}
 @keyframes ph53-heading-marquee{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){header p{animation:none;transform:none}}
+
+.tw-counts{white-space:nowrap}.tw-ongoing{color:var(--ink)}.tw-sep{color:var(--mut)}.tw-target{color:#d62839}
 </style><style>.works-list-scroll .wl.no-sn th:first-child,.works-list-scroll .wl.no-sn td:first-child{width:auto;min-width:120px;max-width:280px;padding-left:8px;padding-right:8px;text-align:left}</style></head><body>
 <header><div class="lamps"><i></i><i></i><i></i></div><div class="brandline" style="color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 4px #000,0 0 6px #000;font-family:'Barlow Condensed','Arial Narrow',Impact,system-ui,sans-serif!important;font-weight:400!important;-webkit-text-stroke:0">WESTERN RAILWAY</div><div class="board" id="hm" role="button" tabindex="0" title="Home">PH-53</div><p>CUSTOMER AMENITIES · WORKS MONITORING DASHBOARD</p><div class="rail"></div></header>
 <main>
@@ -293,7 +295,7 @@ function paint(){const k=D.k;
 {const pc=k.w?k.d/k.w*100:0,ag=D.v[0].rows.map((a,j)=>[a,D.v[0].n[j].reduce((x,y)=>x+y,0)]).sort((a,b)=>b[1]-a[1]).slice(0,9),mx=ag[0]?ag[0][1]:1;
 $('#mini').innerHTML=`<div class="card"><h3>Completion</h3><div class="dn" style="--p:${pc.toFixed(1)}"><div><b>${pc.toFixed(1)}%</b><span>Completed</span></div></div><p class="mu">${n0(k.d)} of ${n0(k.w)} works</p></div><div class="card"><h3>Top agencies by works</h3>${ag.map(([a,c])=>`<div class="br"><span>${a}</span><div class="tr"><i style="width:${c/mx*100}%"></i></div><b>${n0(c)}</b></div>`).join('')}</div>`}
 $('#kp').innerHTML=`<div class="k"><b>${n0(k.w)}</b><span>Works</span></div><div class="k"><b>${n2(k.c)}</b><span>Cost (₹ crore)</span></div><div class="k"><b>${n0(k.d)}</b><span>Completed (${(k.d/k.w*100).toFixed(1)}%)</span><div class="pr"><i style="width:${k.d/k.w*100}%"></i></div></div><div class="k"><b>${n0(k.w-k.d)}</b><span>WIP</span></div>`;
-$('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>View works by Executing Agency or Division</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length+2} summaries, choose one to open</small></div><em>${D.v.length+2} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Select an Excel file; the data will update automatically</small></div><em>Update</em></button>`;
+$('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>View works by Executing Agency or Division</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length+2} summaries, choose one to open</small></div><em>${D.v.length+2} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Select an Excel file; the data will update automatically</small></div><em>Update</em></button><button class="opt" onclick="targetWorksHome()"><i class="tl">🎯</i><div><b>Target Works</b><small>Upload, review and edit annual Division targets</small></div><em>Open</em></button>`;
 }
 const AGENCY_ORDER=['BCT','BRC','RTM','ADI','RJT','BVP','CAO','RLDA','RITES'];
 const AGENCY_KEYS={DRMBCT:'BCT',BCT:'BCT',DRMBRC:'BRC',BRC:'BRC',DRMRTM:'RTM',RTM:'RTM',DRMADI:'ADI',ADI:'ADI',DRMRJT:'RJT',RJT:'RJT',DRMBVP:'BVP',BVP:'BVP',CAOCWR:'CAO',CAOCONWR:'CAO',CAOCRSP:'CAO',CAO:'CAO',VCRLDA:'RLDA',RLDA:'RLDA',RITES:'RITES'};
@@ -372,7 +374,7 @@ function renderSanctionPeriodReport(){
  if(S.reportSummary!==''){const idx=Number(S.reportSummary);html+=idx===5?sanctionReportCombinedHTML(W):idx>=0&&idx<5?sanctionReportSummaryHTML(W,idx):''}
  root.innerHTML=html
 }function wl(){if((S.mode==='division'&&!S.ds?.length&&!S.allD)||(S.mode!=='division'&&!S.a?.length&&!S.allA&&!(S.f&&[2,3,4].includes(S.f.i))&&!S.extra)){S.W=[];$('#wr').innerHTML='';return}const W=agencySortWorks(D.w.filter(r=>(S.mode!=='division'||S.allD||S.ds.includes(r[2]))&&(!S.f||(Array.isArray(S.f.v)?S.f.v.includes(r[S.f.i]):r[S.f.i]==S.f.v))&&(!S.a||!S.a.length||S.a.includes(r[1]))&&(!S.s||r[8]==S.s)&&(!S.extra||S.extra(r))&&(!S.fromMonth&&!S.toMonth||(()=>{const m=sanctionMonth(r);return !!m&&(!S.fromMonth||m>=S.fromMonth)&&(!S.toMonth||m<=S.toMonth)})())&&(!S.yearWiseMode||!S.financialYears?.length||S.financialYears.includes(sanctionYearValue(r)))&&(!S.q||(r[0]+' '+Object.values(r[9]||{}).join(' ')).toLowerCase().includes(S.q)))),e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),dn=W.filter(r=>r[8]=='Completed').length,X=D.cols&&D.cols.length,C=X?D.cols.filter(c=>nz(c)!=='sn'):[],NM=D.w.some(r=>r[0]!='(no name)');
-S.W=W;const V=W.slice(0,S.limit||100),ALLCOLS=wCols(),COLS=ALLCOLS.filter(x=>(S.exportCols||ALLCOLS.map(y=>y.k)).includes(x.k));if(!COLS.length){$('#wr').innerHTML=`<p class="mu">${n0(W.length)} works: ${n0(dn)} Completed, ${n0(W.length-dn)} WIP, ₹ ${n2(W.reduce((a,r)=>a+r[6],0))} crore</p><p class="mu">Please select at least one column to display the Works List.</p>`;return}$('#wr').innerHTML=`<p class="mu">${n0(W.length)} works: ${n0(dn)} Completed, ${n0(W.length-dn)} WIP, ₹ ${n2(W.reduce((a,r)=>a+r[6],0))} crore</p><p class="mu">Showing ${n0(V.length)} of ${n0(W.length)} works</p><div class="sc works-list-scroll"><table class="wl ${COLS[0].k==='sn'?'has-sn':'no-sn'}"><thead><tr>${COLS.map(x=>`<th>${e(x.t)}</th>`).join('')}</tr></thead><tbody>${V.map((r,i)=>`<tr>${COLS.map(x=>`<td class="${x.k==='name'?'work-name-cell':''}">${e(wCell(r,x,i))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${V.length<W.length?'<p><button class="back" onclick="moreWorks()">Show 100 more works</button></p>':''}`}
+S.W=W;const V=W.slice(0,S.limit||100),ALLCOLS=wCols(),COLS=ALLCOLS.filter(x=>(S.exportCols||ALLCOLS.map(y=>y.k)).includes(x.k));if(!COLS.length){$('#wr').innerHTML=`<p class="mu">${n0(W.length)} works: ${n0(dn)} Completed, ${n0(W.length-dn)} WIP, ₹ ${n2(W.reduce((a,r)=>a+r[6],0))} crore</p><p class="mu">Please select at least one column to display the Works List.</p>`;return}$('#wr').innerHTML=`<p class="mu">${n0(W.length)} works: ${n0(dn)} Completed, ${n0(W.length-dn)} WIP, ₹ ${n2(W.reduce((a,r)=>a+r[6],0))} crore</p><p class="mu">Showing ${n0(V.length)} of ${n0(W.length)} works</p><div class="sc works-list-scroll"><table class="wl ${COLS[0].k==='sn'?'has-sn':'no-sn'}"><thead><tr>${COLS.map(x=>`<th>${e(x.t)}</th>`).join('')}</tr></thead><tbody>${V.map((r,i)=>`<tr class="${crIsTarget(r)?'target-work-row':''}">${COLS.map(x=>`<td class="${x.k==='name'?'work-name-cell':''}" style="${crIsTarget(r)?'color:#d62839!important;font-weight:700!important':''}">${e(wCell(r,x,i))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${V.length<W.length?'<p><button class="back" onclick="moreWorks()">Show 100 more works</button></p>':''}`}
 function moreWorks(){S.limit=(S.limit||100)+100;if(S.reportMode)renderSanctionPeriodReport();else wl()}
 function worksMenu(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Works List</h2><p class="mu">Select an option to view works.</p><button class="opt" onclick="works(null,'worksMenu()')"><i class="tl">🚉</i><div><b>Executing Agency</b><small>Select an agency to view works</small></div><em>${D.v[0].rows.length}</em></button><button class="opt" onclick="divisionBrowse()"><i class="tl">🏢</i><div><b>Division Wise</b><small>View works and summaries by division</small></div><em>${D.v[4].rows.length}</em></button><button class="opt" onclick="sanctionPeriodReport()"><i class="tl">📅</i><div><b>Sanction Period Report</b><small>Month/Year-wise works and progress summary</small></div><em>${n0(D.w.length)}</em></button><button class="opt" onclick="yearWiseSummary()"><i class="tl">📊</i><div><b>Year-wise Analysis</b><small>Year of Sanction × Executing Agency summary</small></div><em>${n0(D.v[1].rows.length)}</em></button>`;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 function yearWiseFilterUI(){const selected=S.financialYears||[];return '<div class="fl" style="align-items:center;margin:10px 0"><details id="sanctionFYDetails" style="position:relative;min-width:210px;flex:1 1 220px"><summary class="pickDisplay" style="cursor:pointer;list-style:none"><span id="sanctionFYLabel">Select Financial Years</span></summary><div onclick="cancelSanctionFinancialYears()" style="position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:16px"><div onclick="event.stopPropagation()" style="width:min(100%,650px);max-height:calc(100dvh - 32px);height:min(90dvh,760px);display:flex;flex-direction:column;overflow:hidden;background:#f8f7fc;border-radius:32px;box-shadow:0 12px 36px rgba(0,0,0,.28);color:#202127"><div style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:22px 22px 16px;font-size:24px;color:#92939a"><span>Select Financial Years</span><span style="width:28px;height:28px;border-radius:4px;background:#c9cbd0;color:white;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">✓</span></div><div style="overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto">'+sanctionFinancialYears().map(y=>'<label style="min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 22px;border-bottom:1px solid #d9d9df;font-size:20px;color:#202127;white-space:nowrap"><span>'+(y==='NA'?'NA':y+'-'+String(y+1).slice(-2))+'</span><input class="sanction-fy-check" type="checkbox" value="'+y+'" '+(selected.includes(y)?'checked':'')+' style="width:24px;height:24px;accent-color:#263e67"></label>').join('')+'</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:32px;padding:18px 28px 24px;color:#263e67;font-size:18px"><button class="back" style="background:transparent;border:0;color:#263e67;font-size:18px" type="button" onclick="cancelSanctionFinancialYears()">Cancel</button><button class="back" style="background:transparent;border:0;color:#263e67;font-size:18px" type="button" onclick="applySanctionFinancialYears()">OK</button></div></div></div></details><button class="back" type="button" onclick="clearSanctionRange()">Clear Date Filter</button></div><div class="fl">'+agencyPicker()+'</div>'}
@@ -458,7 +460,7 @@ function combinedSummary(){
  html+='</tbody><tfoot><tr><td colspan="2"><b>Grand Total</b></td>'+grand.map(v=>'<td><b>'+n0(v)+'</b></td>').join('')+'<td><b>'+n0(grandTotal)+'</b></td></tr></tfoot></table></div><p class="mu">Grand Total: '+n0(grandTotal)+' works</p>';
  $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)
 }
-function sums(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p><button class="opt" onclick="customRangeHome()"><i class="tl">📈</i><div><b>Custom Range Summary</b><small>Progress range with Division-wise, Progress-wise and Year-wise matrices</small></div><em>Open</em></button>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+``+dlui();
+function sums(){window.__CR_FROM_TARGET_MANAGER=false;window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p><button class="opt" onclick="customRangeHome()"><i class="tl">📈</i><div><b>Custom Range Summary</b><small>Progress range with Division-wise, Progress-wise and Year-wise matrices</small></div><em>Open</em></button>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+dlui();
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 const FN={nm:'short name of work',yr:'year of sanction',pb:'pb item (pb,lb,drm)',dv:'division',st:'state',ag:'executing agency rly',co:'current cost',pr:'%age phy. progress'};
 function build(W){const S=(a,f)=>a.reduce((x,r)=>x+f(r),0),ou=(i,p)=>{const s=new Set(W.map(r=>r[i]));return p.filter(x=>s.has(x)).concat([...s].filter(x=>!p.includes(x)).sort())};
@@ -486,6 +488,8 @@ async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1
  const m=await readCloudDoc('ph53/meta');
  if(m.exists){const meta=m.data();LAST_UPDATED=meta.t||0;const parts=await Promise.all(Array.from({length:Number(meta.n)||0},(_,i)=>readCloudDoc('ph53/c'+i)));let W=[];for(const part of parts)if(part.exists)W=W.concat(JSON.parse(part.data().r));if(W.length){D=build(W);if(meta.c){const cc=JSON.parse(meta.c);if(cc.length)D.cols=cc}paint();cloudReady();CLOUD_DATA_LOADED=true}else cloudLoading('No works data is available in the cloud. Please ask the Admin to save the data.',true)}else cloudLoading('No data is available in the cloud. Please ask the Admin to save the data.',true);
  clearTimeout(cloudInitWatchdog);
+ // Load shared Target Works before the dashboard becomes interactive.
+ try{const tw=await readCloudDoc('ph53/targets');if(tw.exists){const raw=tw.data().r;const parsed=typeof raw==='string'?JSON.parse(raw):[];if(Array.isArray(parsed)){CR_TARGETS=parsed;try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS))}catch(e){}}}}catch(twLoadError){console.error('Shared Target Works load failed:',twLoadError)}
  // Firebase SDK is only needed for Admin sign-in, saving, history and live sync.
  const [appMod,authMod,fsMod]=await Promise.all([
   import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
@@ -495,6 +499,18 @@ async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1
  const app=appMod.initializeApp(firebaseConfig),db=fsMod.getFirestore(app);FB_AUTH=authMod.getAuth(app);
  DB={doc:path=>{const ref=fsMod.doc(db,...path.split('/'));return{get:()=>readCloudDoc(path),set:data=>fsMod.setDoc(ref,data)}},listHistory:async()=>{const snap=await fsMod.getDocs(fsMod.collection(db,'ph53','meta','history'));return snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.t||0)-(a.t||0))},deleteHistory:async id=>{const base='ph53/meta/history/'+id,ref=fsMod.doc(db,...base.split('/')),snap=await fsMod.getDoc(ref);if(snap.exists()){const n=snap.data().n||0;for(let i=0;i<n;i++)await fsMod.deleteDoc(fsMod.doc(db,...(base+'/chunks/'+i).split('/')));await fsMod.deleteDoc(ref)}}};
  FB_READY=true;
+ fsMod.onSnapshot(fsMod.doc(db,'ph53','targets'),snap=>{
+  try{
+   if(!snap.exists())return;
+   const data=snap.data(),parsed=typeof data.r==='string'?JSON.parse(data.r):[];
+   if(!Array.isArray(parsed))return;
+   CR_TARGETS=parsed;
+   try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS))}catch(e){}
+   if(document.querySelector('#wr'))wl();
+   if(document.querySelector('#crMatrix'))crRenderTable();
+   if(document.querySelector('#twList')&&!document.querySelector('#twList').hidden)twRenderList();
+  }catch(e){console.error('Shared Target Works live sync failed:',e)}
+ },e=>console.error('Shared Target Works listener failed:',e));
  let liveSyncRun=0;
  fsMod.onSnapshot(fsMod.doc(db,'ph53/meta'),async snap=>{
   const run=++liveSyncRun;
@@ -503,7 +519,7 @@ async function readCloudDoc(path){const url='https://firestore.googleapis.com/v1
    const meta=snap.data();LAST_UPDATED=meta.t||0;const stampEl=document.querySelector('#lastUpdated');if(stampEl)stampEl.textContent=updateStamp();let latest=[];
    for(let i=0;i<meta.n;i++){const part=await DB.doc('ph53/c'+i).get();if(part.exists)latest=latest.concat(JSON.parse(part.data().r))}
    if(run!==liveSyncRun||!latest.length)return;
-   D=build(latest);if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}paint();cloudReady();
+   D=build(latest);if(meta.c){const cols=JSON.parse(meta.c);if(cols.length)D.cols=cols}paint();if(document.querySelector('#crMatrix'))crRenderTable();if(document.querySelector('#wr'))wl();cloudReady();
   }catch(syncError){console.error('Firebase live sync failed:',syncError)}
  },syncError=>console.error('Firebase live sync listener failed:',syncError));
  }catch(e){clearTimeout(cloudInitWatchdog);console.error('Firebase init failed:',e);if(!CLOUD_DATA_LOADED)cloudLoading('Cloud connection is unavailable. Check your internet connection and refresh the page.',true)}
@@ -566,13 +582,13 @@ P.push(new Uint8Array(h),nm,d);C.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,
 const cs=C.reduce((a,x)=>a+x.length,0);return new Blob([...P,...C,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u2(files.length),...u2(files.length),...u4(cs),...u4(o),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),cn=n=>{let s='';n++;while(n){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 const shX=o=>{const rows={};for(const k in o.G){const[r,c]=k.split(',').map(Number);(rows[r]=rows[r]||[]).push([c,o.G[k]])}
-return '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="40" width="13" customWidth="1"/></cols><sheetData>'+Object.keys(rows).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r+1}">`+rows[r].sort((a,b)=>a[0]-b[0]).map(([c,x])=>{const a=`r="${cn(c)}${r+1}"`+(x.s?` s="${x.s}"`:''),v=x.v;return v===''||v==null?`<c ${a}/>`:typeof v=='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t>${esc(v)}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData>'+(o.M.length?`<mergeCells count="${o.M.length}">${o.M.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'')+'</worksheet>'};
+return '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="40" width="13" customWidth="1"/></cols><sheetData>'+Object.keys(rows).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r+1}">`+rows[r].sort((a,b)=>a[0]-b[0]).map(([c,x])=>{const a=`r="${cn(c)}${r+1}"`+(x.s?` s="${x.s}"`:''),v=x.v;if(v===''||v==null)return `<c ${a}/>`;if(typeof v==='number')return `<c ${a}><v>${v}</v></c>`;if(Array.isArray(x.runs)){const rs=x.runs.map(z=>{const rp=z.color?`<rPr><b/><color rgb="${z.color}"/><sz val="11"/><rFont val="Calibri"/></rPr>`:'<rPr><b/><sz val="11"/><rFont val="Calibri"/></rPr>';return `<r>${rp}<t xml:space="preserve">${esc(z.text)}</t></r>`}).join('');return `<c ${a} t="inlineStr"><is>${rs}</is></c>`}return `<c ${a} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData>'+(o.M.length?`<mergeCells count="${o.M.length}">${o.M.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'')+'</worksheet>'};
 function xlsx(sh){const R='http://schemas.openxmlformats.org/',H='<?xml version="1.0" encoding="UTF-8"?>',ix=f=>sh.map((_,i)=>f(i+1)).join(''),n=sh.length,B='<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border>';
 return zip([['[Content_Types].xml',H+`<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ix(i=>`<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`)}</Types>`],
 ['_rels/.rels',H+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
 ['xl/workbook.xml',H+`<workbook xmlns="${R}spreadsheetml/2006/main" xmlns:r="${R}officeDocument/2006/relationships"><sheets>${sh.map((s,i)=>`<sheet name="${esc(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
 ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${R}package/2006/relationships">${ix(i=>`<Relationship Id="rId${i}" Type="${R}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i}.xml"/>`)}<Relationship Id="rId${n+1}" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-['xl/styles.xml',H+`<styleSheet xmlns="${R}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${B}</borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf fontId="1" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center"/></xf><xf numFmtId="2" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf><xf fontId="1" numFmtId="2" borderId="1" applyFont="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf><xf fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+['xl/styles.xml',H+`<styleSheet xmlns="${R}spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFD62839"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE3E6"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${B}</borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf fontId="1" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center"/></xf><xf numFmtId="2" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf><xf fontId="1" numFmtId="2" borderId="1" applyFont="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
 ...sh.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,shX(s[1])])])}
 async function unz(buf){const u=new Uint8Array(buf),dv=new DataView(buf),F={};let e=u.length-22;while(e>0&&dv.getUint32(e,true)!=0x06054b50)e--;let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);
 for(;n--;){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=new TextDecoder().decode(u.slice(p+46,p+46+nl)),st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),d=u.slice(st,st+cs);
@@ -643,7 +659,7 @@ async function sv(name,blob,m){let d=null;try{d=await claude.use('downloads')}ca
 if(d){try{await d.save({filename:name,data:blob});m.textContent='File is ready.'}catch(e){m.textContent=e.code=='declined'?'Download cancelled.':'Download failed: '+(e.message||e.code)}return}
 if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});m.textContent='Save "'+name+'" using the Share option.';return}}catch(e){if(e.name=='AbortError'){m.textContent='Cancelled.';return}}}
 try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);m.textContent='Download started ("'+name+'"). If nothing happens, use the Copy button and paste into Excel or Google Sheets.'}catch(e){m.textContent='Download is not working. Please use the Copy button.'}}
-async function cp(G,m,mergeRanges=[]){const R={};for(const k in G){const[r,c]=k.split(',').map(Number);(R[r]=R[r]||[])[c]=G[k].v}const x=Math.max(...Object.keys(R).map(Number)),L=[];for(let r=0;r<=x;r++)L.push([...(R[r]||[])].map(v=>v==null?'':String(v).replace(/[\t\r\n]+/g,' ')).join('\t'));const txt=L.join('\n'),spans={},skip=new Set();mergeRanges.forEach(ref=>{const z=typeof ref==='string'?/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i.exec(ref):null;if(!z)return;const cnm=t=>[...t.toUpperCase()].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,r1=Number(z[2])-1,c1=cnm(z[1]),r2=Number(z[4])-1,c2=cnm(z[3]);spans[r1+','+c1]={rs:r2-r1+1,cs:c2-c1+1};for(let rr=r1;rr<=r2;rr++)for(let cc=c1;cc<=c2;cc++)if(rr!==r1||cc!==c1)skip.add(rr+','+cc)});const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');let html='<table border="1" style="border-collapse:collapse"><tbody>';for(let r=0;r<=x;r++){html+='<tr>';const row=R[r]||[],last=Math.max(row.length-1,...Object.keys(spans).filter(k=>+k.split(',')[0]===r).map(k=>+k.split(',')[1]));for(let c=0;c<=last;c++){if(skip.has(r+','+c))continue;const v=row[c],sp=spans[r+','+c],attrs=sp?(sp.rs>1?' rowspan="'+sp.rs+'"':'')+(sp.cs>1?' colspan="'+sp.cs+'"':''):'';html+='<td'+attrs+'>'+esc(v)+'</td>'}html+='</tr>'}html+='</tbody></table>';try{if(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem!=='undefined'){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}else await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();if(!ok){m.textContent='Copy is not working.';return}}m.textContent='Copied. Paste into Excel or Google Sheets; merged headers are also supported in compatible apps.'}
+async function cp(G,m,mergeRanges=[]){const R={};for(const k in G){const[r,c]=k.split(',').map(Number);(R[r]=R[r]||[])[c]=G[k].v}const x=Math.max(...Object.keys(R).map(Number)),L=[];for(let r=0;r<=x;r++)L.push([...(R[r]||[])].map(v=>v==null?'':String(v).replace(/[\t\r\n]+/g,' ')).join('\t'));const txt=L.join('\n'),spans={},skip=new Set();mergeRanges.forEach(ref=>{const z=typeof ref==='string'?/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i.exec(ref):null;if(!z)return;const cnm=t=>[...t.toUpperCase()].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,r1=Number(z[2])-1,c1=cnm(z[1]),r2=Number(z[4])-1,c2=cnm(z[3]);spans[r1+','+c1]={rs:r2-r1+1,cs:c2-c1+1};for(let rr=r1;rr<=r2;rr++)for(let cc=c1;cc<=c2;cc++)if(rr!==r1||cc!==c1)skip.add(rr+','+cc)});const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');let html='<table border="1" style="border-collapse:collapse"><tbody>';for(let r=0;r<=x;r++){html+='<tr>';const row=R[r]||[],last=Math.max(row.length-1,...Object.keys(spans).filter(k=>+k.split(',')[0]===r).map(k=>+k.split(',')[1]));for(let c=0;c<=last;c++){if(skip.has(r+','+c))continue;const v=row[c],sp=spans[r+','+c],attrs=sp?(sp.rs>1?' rowspan="'+sp.rs+'"':'')+(sp.cs>1?' colspan="'+sp.cs+'"':''):'';const runs=G[r+','+c]?.runs,content=Array.isArray(runs)?runs.map(z=>'<span style="color:'+(z.color?'#ff0000':'#000000')+';font-weight:700">'+esc(z.text)+'</span>').join(''):esc(v);html+='<td'+attrs+(G[r+','+c]?.s===7?' style="color:#d62839;font-weight:700"':'')+'>'+content+'</td>'}html+='</tr>'}html+='</tbody></table>';try{if(navigator.clipboard&&navigator.clipboard.write&&typeof ClipboardItem!=='undefined'){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}else await navigator.clipboard.writeText(txt)}catch(e){let ok=false;const box=document.createElement('div');box.contentEditable='true';box.innerHTML=html;box.style.cssText='position:fixed;left:-10000px;top:0;opacity:0';document.body.appendChild(box);try{const range=document.createRange();range.selectNodeContents(box);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);ok=document.execCommand('copy');sel.removeAllRanges()}catch(_){}box.remove();if(!ok){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}if(!ok){m.textContent='Copy is not supported by this browser. Please use Download Excel.';return}}m.textContent='Copied. Paste into Google Sheets; target figures should remain red if rich HTML clipboard is supported.'}
 
 function printGridPDF(G,title,msg,mergeRanges=[]){let w=null;try{
  const R={};for(const k in G){const [a,b]=k.split(',').map(Number);(R[a]=R[a]||[])[b]=G[k].v}
@@ -651,7 +667,7 @@ function printGridPDF(G,title,msg,mergeRanges=[]){let w=null;try{
  mergeRanges.forEach(m=>{const er=m.er??m.e??m.r,ec=m.ec??m.c;const rs=Math.max(1,er-m.r+1),cs=Math.max(1,ec-m.c+1);spans[m.r+','+m.c]={rs,cs};for(let rr=m.r;rr<=er;rr++)for(let cc=m.c;cc<=ec;cc++)if(rr!==m.r||cc!==m.c)skip.add(rr+','+cc)});
  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  w=window.open('about:blank','_blank');if(!w||w.closed){if(msg)msg.textContent='The PDF window did not open. Allow pop-ups for this site in Chrome and try again.';return}
- const body=rows.map((row,i)=>{const isSection=row.length===1&&maxCols>1&&i>0;if(isSection)return '<tr class="section-row"><td colspan="'+maxCols+'">'+esc(row[0])+'</td></tr>';const first=String(row[0]||'').trim(),second=String(row[1]||'').trim();const isTotal=/^(grand\s+)?total$/i.test(first)||/\s+total$/i.test(first)||/total$/i.test(second);return '<tr class="'+(i===0?'heading-row':isTotal?'total-row':'')+'">'+row.map((v,j)=>{if(skip.has(i+','+j))return '';const span=spans[i+','+j],attrs=span?(span.rs>1?' rowspan="'+span.rs+'"':'')+(span.cs>1?' colspan="'+span.cs+'"':''):'';const headerRow=i===0||String(row[0]||'').trim()==='Division'||row.some(x=>/^(No\. of Works|Name of Works|Cost)$/i.test(String(x||'').trim()));return headerRow?'<th'+attrs+'>'+esc(v)+'</th>':'<td class="'+(j===0?'agency-cell':'number-cell')+'"'+attrs+'>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('');
+ const body=rows.map((row,i)=>{const isSection=row.length===1&&maxCols>1&&i>0;if(isSection)return '<tr class="section-row"><td colspan="'+maxCols+'">'+esc(row[0])+'</td></tr>';const first=String(row[0]||'').trim(),second=String(row[1]||'').trim();const isTotal=/^(grand\s+)?total$/i.test(first)||/\s+total$/i.test(first)||/total$/i.test(second);return '<tr class="'+(i===0?'heading-row':isTotal?'total-row':'')+'">'+row.map((v,j)=>{if(skip.has(i+','+j))return '';const span=spans[i+','+j],attrs=span?(span.rs>1?' rowspan="'+span.rs+'"':'')+(span.cs>1?' colspan="'+span.cs+'"':''):'';const headerRow=i===0||String(row[0]||'').trim()==='Division'||row.some(x=>/^(No\. of Works|Name of Works|Cost)$/i.test(String(x||'').trim()));const runs=G[i+','+j]?.runs,content=Array.isArray(runs)?runs.map(z=>'<span style="color:'+(z.color?'#d62839':'#17283d')+';font-weight:700">'+esc(z.text)+'</span>').join(''):esc(v);return headerRow?'<th'+attrs+'>'+content+'</th>':'<td class="'+(j===0?'agency-cell':'number-cell')+'"'+(G[i+','+j]?.s===7?' style="color:#d62839;font-weight:700"':'')+attrs+'>'+content+'</td>'}).join('')+'</tr>'}).join('');
  const printRows=body.match(/<tr[\s\S]*?<\/tr>/g)||[];let tablesHtml='',groupRows=[],groupTitle='';const flushGroup=()=>{if(!groupRows.length)return;let headerCount=0;while(headerCount<groupRows.length&&/<th\b/.test(groupRows[headerCount]))headerCount++;tablesHtml+=(groupTitle?'<h3 class="section-title">'+groupTitle+'</h3>':'')+'<table><thead>'+groupRows.slice(0,headerCount).join('')+'</thead><tbody>'+groupRows.slice(headerCount).join('')+'</tbody></table>';groupRows=[];groupTitle=''};for(const tr of printRows){if(/class="section-row"/.test(tr)){flushGroup();const mt=/<td[^>]*>([\s\S]*?)<\/td>/.exec(tr);groupTitle=mt?mt[1]:''}else groupRows.push(tr)}flushGroup();
  const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Lexend",Arial,sans-serif;font-size:9pt;line-height:1.35;color:#17283d;font-variant-numeric:tabular-nums;padding:4mm}h2{font-family:"Lexend",Arial,sans-serif;font-size:15pt;font-weight:700;text-align:center;color:#173b61;margin:0 0 5mm;letter-spacing:.2px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #9eacbc;padding:5px 6px;vertical-align:middle;overflow-wrap:anywhere}th{background:#173b61!important;color:#fff!important;font-weight:700;text-align:center;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{text-align:center}td.agency-cell{text-align:center!important;vertical-align:middle!important;font-weight:600}.total-row td{font-weight:700;background:#f3ead6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-row td{font-weight:700;text-align:center;background:#e9eff5!important;color:#173b61;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.toolbar{display:flex;justify-content:flex-end;margin:0 0 12px}.toolbar button{padding:9px 16px;border:0;border-radius:6px;background:#173b61;color:white;font:600 14px Arial,sans-serif}@media print{body{padding:0}.toolbar{display:none}h2{break-after:avoid}.section-title{font-size:11pt;font-weight:700;text-align:left;color:#173b61;margin:7mm 0 2mm;break-before:page;page-break-before:always;break-after:avoid}table{margin:0 0 5mm}}</style></head><body><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button></div><h2>'+esc(title)+'</h2>'+tablesHtml+'<script>window.addEventListener("load",function(){setTimeout(function(){try{window.focus();window.print()}catch(e){}},900)});<\\/script></body></html>';
  w.document.open();w.document.write(doc);w.document.close();if(msg)msg.textContent='The PDF page is open. In Print Preview, select Destination: Save as PDF. If the preview is blank, press the Print / Save as PDF button on the page.';
@@ -668,7 +684,7 @@ function printSummaryPagesPDF(pages,title,msg){let w=null;try{
  const rendered=htmlRows.match(/<tr[\s\S]*?<\/tr>/g)||[],head=rendered.slice(0,headerCount).join(''),body=rendered.slice(headerCount).join('');
  return '<section class="summary-page '+(pi===0?'first':'')+'"><h3 class="summary-heading">'+esc(page.name)+'</h3><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></section>'}).join('');
  w=window.open('about:blank','_blank');if(!w||w.closed){if(msg)msg.textContent='The PDF window did not open. Allow pop-ups for this site in Chrome and try again.';return}
- const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Lexend,Arial,sans-serif;font-size:9pt;line-height:1.3;color:#17283d;padding:4mm}h2{font-size:15pt;text-align:center;color:#173b61;margin:0 0 4mm}.summary-page{break-before:page;page-break-before:always}.summary-page.first{break-before:auto;page-break-before:auto}.summary-heading{font-size:11pt;color:#173b61;margin:0 0 3mm;break-after:avoid;page-break-after:avoid}table{border-collapse:collapse;width:100%;table-layout:auto;margin-bottom:4mm}th,td{border:1px solid #9eacbc;padding:5px 6px;vertical-align:middle;overflow-wrap:anywhere}th{background:#173b61!important;color:#fff!important;text-align:center;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{text-align:center}td.agency-cell{font-weight:600}.total-row td{font-weight:700;background:#f3ead6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-row td{font-weight:700;text-align:center;background:#e9eff5!important;color:#173b61;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.toolbar{display:flex;justify-content:flex-end;margin:0 0 10px}.toolbar button{padding:9px 16px;border:0;border-radius:6px;background:#173b61;color:#fff;font:600 14px Arial,sans-serif}@media print{body{padding:0}.toolbar{display:none}}</style></head><body><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button></div><h2>'+esc(title)+'</h2>'+pageHtml+'<script>window.addEventListener("load",function(){setTimeout(function(){try{window.focus();window.print()}catch(e){}},900)});<\\/script></body></html>';
+ const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Lexend,Arial,sans-serif;font-size:9pt;line-height:1.3;color:#17283d;padding:4mm}h2{font-size:15pt;text-align:center;color:#173b61;margin:0 0 4mm}.summary-page{break-before:page;page-break-before:always}.summary-page.first{break-before:auto;page-break-before:auto}.summary-heading{font-size:11pt;color:#173b61;margin:0 0 3mm;break-after:avoid;page-break-after:avoid}table{border-collapse:collapse;width:100%;table-layout:auto;margin-bottom:4mm}th,td{border:1px solid #9eacbc;padding:5px 6px;vertical-align:middle;overflow-wrap:anywhere}th{background:#173b61!important;color:#fff!important;text-align:center;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{text-align:center}td.agency-cell{font-weight:600}.total-row td{font-weight:700;background:#f3ead6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-row td{font-weight:700;text-align:center;background:#e9eff5!important;color:#173b61;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.toolbar{display:flex;justify-content:flex-end;margin:0 0 10px}.toolbar button{padding:9px 16px;border:0;border-radius:6px;background:#173b61;color:#fff;font:600 14px Arial,sans-serif}@media print{body{padding:0}.toolbar{display:none}}.wl tr.target-work-row td{color:#d62839!important;font-weight:700!important}.wl tr.target-work-row td:first-child{color:#d62839!important}</style></head><body><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button></div><h2>'+esc(title)+'</h2>'+pageHtml+'<script>window.addEventListener("load",function(){setTimeout(function(){try{window.focus();window.print()}catch(e){}},900)});<\\/script></body></html>';
  w.document.open();w.document.write(doc);w.document.close();if(msg)msg.textContent='PDF print page opened. Each selected summary starts on a new page. Choose Save as PDF in Print Preview.';
  }catch(e){if(msg)msg.textContent='Could not open the PDF: '+(e.message||e);if(w&&!w.closed)try{w.close()}catch(_){}}}
 async function dl(sel,fn){sv(fn||'PH-53 summaries.xlsx',xlsx(layout(sel)),$('#dm'))}
@@ -678,7 +694,7 @@ function wCols(){const X=D.cols&&D.cols.length,C=X?D.cols.filter(c=>nz(c)!=='sn'
 function wExportUI(){const cols=wCols(),sel=S.exportCols||cols.map(x=>x.k);return '<details class="exportPick" style="position:relative;display:block;margin:8px 0;max-width:100%"><summary class="pickDisplay" style="display:block;cursor:pointer;list-style:none;font-weight:600">Select columns for export ('+sel.length+'/'+cols.length+')</summary><div class="exportMenu" style="position:absolute;z-index:50;top:calc(100% + 4px);left:0;width:min(100%,560px);max-height:60vh;overflow:auto;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px #102b5030"><div style="display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 2px 10px">'+cols.map(x=>'<label class="ck"><input type="checkbox" value="'+x.k.replace(/"/g,'&quot;')+'" '+(sel.includes(x.k)?'checked':'')+' onchange="wcol(this.value,this.checked)"> '+x.t+'</label>').join('')+'</div><button class="back" type="button" onclick="setWCols(true)">Select all</button> <button class="back" type="button" onclick="setWCols(false)">Clear all</button> <button class="back" type="button" onclick="if(S.reportMode){reportColumnsDone()}else{this.parentElement.parentElement.open=false}">Done</button></div></details>'}
 function wcol(k,on){const all=wCols().map(x=>x.k);S.exportCols=S.exportCols||all.slice();S.exportCols=on?[...new Set([...S.exportCols,k])]:S.exportCols.filter(x=>x!==k);const box=$('#workExport'),d=box?.querySelector('details summary');if(d)d.textContent='Select columns for export ('+S.exportCols.length+'/'+all.length+')';if(S.reportMode){const cb=box?.querySelectorAll('input[type=checkbox]');if(cb)cb.forEach(x=>x.checked=(S.exportCols||[]).includes(x.value))}else wl()}
 function setWCols(on){S.exportCols=on?wCols().map(x=>x.k):[];const box=$('#workExport');if(box){box.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=on);const d=box.querySelector('details summary');if(d)d.textContent='Select columns for export ('+S.exportCols.length+'/'+wCols().length+')'}if(!S.reportMode)wl()}
-function wG(){const W=agencySortWorks(S.W||D.w||[]),cols=wCols(),selected=cols.filter(x=>(S.exportCols||cols.map(y=>y.k)).includes(x.k));if(!selected.length){$('#dm2').textContent='Please select at least one column.';return null}const G={},row=(r,i)=>selected.map(x=>x.k==='sn'?i+1:x.k==='name'?r[0]:x.k==='agency'?r[1]:x.k==='division'?r[2]:x.k==='state'?r[3]:x.k==='year'?r[4]:x.k==='pb'?r[5]:x.k==='cost'?r[6]:x.k==='progress'?r[7]+'%':x.k==='status'?r[8]:((isSanctionOrAnticipatedTdcDate(x.k.slice(2))?formatSanctionDateDisplay((r[9]||{})[x.k.slice(2)]):(r[9]||{})[x.k.slice(2)]))??'');const H=selected.map(x=>x.t);[H,...W.map(row)].forEach((a,i)=>a.forEach((v,j)=>{G[i+','+j]={v,s:i?1:2}}));const nf=[S.a,S.f&&S.f.v,S.s].filter(Boolean).join(' ').replace(/\//g,'-').replace(/[^\w ()+.\-]/g,'').slice(0,50);return{G,n:'PH-53 works'+(nf?' - '+nf:'')+'.xlsx'}}
+function wG(){const W=agencySortWorks(S.W||D.w||[]),cols=wCols(),selected=cols.filter(x=>(S.exportCols||cols.map(y=>y.k)).includes(x.k));if(!selected.length){$('#dm2').textContent='Please select at least one column.';return null}const G={},row=(r,i)=>selected.map(x=>x.k==='sn'?i+1:x.k==='name'?r[0]:x.k==='agency'?r[1]:x.k==='division'?r[2]:x.k==='state'?r[3]:x.k==='year'?r[4]:x.k==='pb'?r[5]:x.k==='cost'?r[6]:x.k==='progress'?r[7]+'%':x.k==='status'?r[8]:((isSanctionOrAnticipatedTdcDate(x.k.slice(2))?formatSanctionDateDisplay((r[9]||{})[x.k.slice(2)]):(r[9]||{})[x.k.slice(2)]))??'');const H=selected.map(x=>x.t);[H,...W.map(row)].forEach((a,i)=>a.forEach((v,j)=>{const target=i>0&&crIsTarget(W[i-1]);G[i+','+j]={v,s:i?(target?7:1):2}}));const nf=[S.a,S.f&&S.f.v,S.s].filter(Boolean).join(' ').replace(/\//g,'-').replace(/[^\w ()+.\-]/g,'').slice(0,50);return{G,n:'PH-53 works'+(nf?' - '+nf:'')+'.xlsx'}}
 async function dlw(){const o=wG();if(!o)return;sv(o.n,xlsx([['Works',{G:o.G,M:[]}]]),$('#dm2'))}
 async function cpw(){const o=wG();if(o)cp(o.G,$('#dm2'))}
 function pdfw(){const o=wG();if(o)printGridPDF(o.G,'PH-53 Works List',$('#dm2'))}
@@ -843,10 +859,17 @@ async function persistExistingChange(index,original,t,updated,mode,signOut){
    await signOut();await editExistingData('Cloud data changed after this list was opened. The list has been refreshed; please search and select the work again. No changes were made.');return;
   }
   const next=latest.rows.slice();
+  const deletedTargetKey=mode==='delete'?twMainKey(latest.rows[index]):null;
   if(mode==='edit')next[index]=updated;else next.splice(index,1);
   if(!next.length)throw new Error('The last remaining work cannot be deleted.');
   const result=await save(next,latest.rows,latest.cols,latest.cols);
   if(result.startsWith('Cloud save failed:'))throw new Error(result);
+  if(deletedTargetKey){
+   const shared=await readCloudDoc('ph53/targets');
+   const latestTargets=shared.exists&&typeof shared.data().r==='string'?JSON.parse(shared.data().r):CR_TARGETS;
+   const filtered=latestTargets.filter(x=>x.key!==deletedTargetKey);
+   if(filtered.length!==latestTargets.length){await twWriteShared(filtered,true);CR_TARGETS=filtered;twPersist()}
+  }
   D=build(next);if(latest.cols.length)D.cols=latest.cols;paint();
   await signOut();
   await editExistingData(mode==='edit'?'Work updated successfully. Current works: '+next.length+'.': 'Work deleted from Current Works List. Current works: '+next.length+'. Previous complete data is available in Update History.');
@@ -886,7 +909,7 @@ if(!W.length){msg.textContent='These required headers were not found in any shee
 let dup=0;const previousW=D.w.map(r=>r.slice()),previousCols=[...(D.cols||[])],SS=new Set(add?D.w.map(r=>r.join('|')):[]),NN=W.filter(r=>add&&SS.has(r.join('|'))?(dup++,false):true),all=add?D.w.concat(NN):NN,nextD=build(all);nextD.cols=[...CS];
 const saveResult=await save(all,previousW,previousCols,[...CS]);if(saveResult.startsWith('Cloud save failed:')){msg.textContent=saveResult;return}D=nextD;paint();
 msg.textContent=`There are now ${n0(all.length)} works.${dup?` (${n0(dup)} existing rows skipped.)`:''} Sheets read: ${used.join(', ')}.${sn} `+saveResult}catch(e){msg.textContent='Could not read file: '+e.message}}
-function home(){$('#home').hidden=false;$('#dt').hidden=true;scrollTo(0,0)}
+function home(){window.__CR_FROM_TARGET_MANAGER=false;$('#home').hidden=false;$('#dt').hidden=true;scrollTo(0,0)}
 $('#hm').onclick=home;$('#hm').onkeydown=e=>{if(e.key=='Enter'||e.key==' ')home()};
 function summaryRowFilter(i,row){return i===0?{ag:row}:i===1?{year:row}:i===2?{state:row}:i===3?{pb:row}:{div:row}}
 function summaryCellFilter(i,row,col,k){return i===0?{ag:row,bucket:k}:i===1?{year:row,ag:col}:i===2?{state:row,ag:col}:i===3?{pb:row,status:col}:{div:row,state:col}}
@@ -922,10 +945,12 @@ function crTypeChange(){const type=$('#crType')?.value;if(type==='combined'){crO
 function crBackFromCombined(){
  if(CR_FULL_D){D=CR_FULL_D;CR_FULL_D=null;}CR_COMBINED_MODE=false;CR_COMBINED_W=[];S.extra=null;window.__CR_TYPE='custom';crBackToSummary();
 }
-function customRangeHome(keep){
+function targetCustomRangeHome(){customRangeHome(false,true);}
+function customRangeHome(keep,targetMode){
+ window.__CR_FROM_TARGET_MANAGER=!!targetMode;
  window.__PH53_YEARWISE_STANDALONE=false;
  if(!keep){CR_GROUPS=[];CR_FROM=0;CR_TO=0;CR_DIV='';}
- $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Custom Range Summary</h2><p class="mu">Enter the overall physical progress range, then define your own groups. Summary data will appear only after you build it.</p><div class="fl"><label>Progress From (%) <input id="crFrom" type="number" min="0" max="100" value="'+(keep?CR_FROM:'')+'" placeholder="e.g. 0" style="max-width:130px"></label><label>Progress To (%) <input id="crTo" type="number" min="0" max="100" value="'+(keep?CR_TO:'')+'" placeholder="e.g. 33" style="max-width:130px"></label><button class="back" onclick="crSubmit()">Continue</button></div><div id="crAfter" hidden></div>';
+ $('#dt').innerHTML='<p><button class="back" onclick="'+(window.__CR_FROM_TARGET_MANAGER?'targetWorksHome()':'home()')+'">Back</button></p><h2>Custom Range Summary</h2><p class="mu">Enter the overall physical progress range, then define your own groups. Summary data will appear only after you build it.</p><div class="fl"><label>Progress From (%) <input id="crFrom" type="number" min="0" max="100" value="'+(keep?CR_FROM:'')+'" placeholder="e.g. 0" style="max-width:130px"></label><label>Progress To (%) <input id="crTo" type="number" min="0" max="100" value="'+(keep?CR_TO:'')+'" placeholder="e.g. 33" style="max-width:130px"></label><button class="back" onclick="crSubmit()">Continue</button></div><div id="crAfter" hidden></div>';
  $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
  if(keep&&CR_GROUPS.length){crRenderControls(true);crAppendSummaryControls(true);}
 }
@@ -968,7 +993,7 @@ function crAppendSummaryControls(restore){
  if(restore){$('#crDivision').value=CR_DIV||'';$('#crType').value=window.__CR_TYPE||'custom';}
  crRenderTable();
 }
-function crBackToSummary(){window.__CR_TYPE=$('#crType')?.value||'custom';customRangeHome(true);}
+function crBackToSummary(){window.__CR_TYPE=$('#crType')?.value||'custom';customRangeHome(true,!!window.__CR_FROM_TARGET_MANAGER);}
 function crOpen(filter){
  const f=filter||{};
  works(null,'crBackToSummary()');
@@ -986,7 +1011,12 @@ function crOpenTotal(){crOpen({});}
 function crExportBar(){return '<div class="fl" style="margin:10px 0"><button class="back" type="button" onclick="crExportSummary(\'copy\')">Copy</button><button class="back" type="button" onclick="crExportSummary(\'pdf\')">Download PDF</button><button class="back" type="button" onclick="crExportSummary(\'excel\')">Download Excel</button><span id="crExportMsg" class="mu" role="status"></span></div>'}
 function crExportSummary(action){
  const table=$('#crMatrix table'),msg=$('#crExportMsg');if(!table||!msg)return;
- const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{G[ri+','+ci]={v:(cell.innerText||cell.textContent||'').trim(),s:row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1}}));
+ const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{
+  const v=(cell.innerText||cell.textContent||'').trim(),x={v,s:row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1};
+  const on=cell.querySelector('.tw-ongoing'),tg=cell.querySelector('.tw-target'),sep=cell.querySelector('.tw-sep');
+  if(on||tg){x.runs=[];if(on)x.runs.push({text:on.textContent});if(sep)x.runs.push({text:sep.textContent});if(tg)x.runs.push({text:tg.textContent,color:'FFFF0000'});}
+  G[ri+','+ci]=x;
+ }));
  const title='PH-53 '+($('#crType')?.selectedOptions?.[0]?.textContent||'Summary')+' Summary';
  if(action==='copy'){cp(G,msg);return}
  if(action==='pdf'){printGridPDF(G,title,msg);return}
@@ -995,21 +1025,21 @@ function crExportSummary(action){
 function crRenderTable(){
  const W=crBase(),type=$('#crType')?.value||'custom',root=$('#crMatrix');window.__CR_TYPE=type;
  const costFmt=n=>Number(n||0).toFixed(2);
- $('#crStats').textContent=W.length.toLocaleString('en-IN')+' works · Total Cost: ₹ '+costFmt(W.reduce((a,r)=>a+(Number(r[6])||0),0))+' Cr · Selected Progress: '+CR_FROM+'–'+CR_TO+'%';
+ $('#crStats').innerHTML=W.length.toLocaleString('en-IN')+' works'+(window.__CR_FROM_TARGET_MANAGER?' · Ongoing / Target: '+crCountHTML(W):'')+' · Total Cost: ₹ '+costFmt(W.reduce((a,r)=>a+(Number(r[6])||0),0))+' Cr · Selected Progress: '+CR_FROM+'–'+CR_TO+'%';
  const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0}),cost=a=>a.reduce((s,r)=>s+(Number(r[6])||0),0);
  const agencies=CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw)).map(a=>a.code);
  if(type==='custom'){
-  let table='<div class="sc"><table><thead><tr><th>Executing Agency</th>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>'<th>'+g.from+'–'+g.to+'%</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
+  let table='<div class="sc"><table><thead><tr><th>Executing Agency</th>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>'<th>'+(Number(g.from)===Number(g.to)?g.from+'%':g.from+'–'+g.to+'%')+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
   for(const ag of CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw))){
    const ar=W.filter(r=>r[1]===ag.raw);
    table+='<tr><td class="'+(ar.length?'lk':'z')+'" '+(ar.length?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'><b>'+crEsc(ag.code)+'</b></td>';
    for(const g of CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to))){
     const arr=ar.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);
-    table+='<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({raw:\''+ag.raw+'\',progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+fmt(arr.length)+'</td>';
+    table+='<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({raw:\''+ag.raw+'\',progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+crCountHTML(arr)+'</td>';
    }
-   table+='<td class="'+(ar.length?'lk':'z')+'" '+(ar.length?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'><b>'+fmt(ar.length)+'</b></td><td>'+costFmt(cost(ar))+'</td></tr>';
+   table+='<td class="'+(ar.length?'lk':'z')+'" '+(ar.length?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'><b>'+crCountHTML(ar)+'</b></td><td>'+costFmt(cost(ar))+'</td></tr>';
   }
-  table+='</tbody><tfoot><tr class="sumrow"><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>{const arr=W.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);return '<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+fmt(arr.length)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+costFmt(cost(W))+'</td></tr></tfoot></table></div>';
+  table+='</tbody><tfoot><tr class="sumrow"><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>{const arr=W.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);return '<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+crCountHTML(arr)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+crCountHTML(W)+'</b></td><td>'+costFmt(cost(W))+'</td></tr></tfoot></table></div>';
   root.innerHTML=crExportBar()+table;return;
  }
  let rows=[],cols=[],rowKey,cellFilter;
@@ -1019,9 +1049,168 @@ function crRenderTable(){
  const getCell=(row,col)=>W.filter(r=>type==='division'?r[2]===row&&r[3]===col:type==='year'?(rowKey(r)===row&&CR_AGENCIES.some(a=>a.code===col&&a.raw===r[1])):(Number(r[7])===Number(row)&&CR_AGENCIES.some(a=>a.code===col&&a.raw===r[1])));
  const rowWorks=row=>W.filter(r=>rowKey(r)===row);
  let table='<div class="sc"><table><thead><tr><th>'+(type==='division'?'Division':type==='year'?'Year':'Progress (%)')+'</th>'+cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
- for(const row of rows){const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));table+='<tr><td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\'':'')+'>'+(a.length?fmt(a.length):'–')+'</td>').join('');table+='<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';}
- table+='</tbody><tfoot><tr><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1])),filter=type==='division'?{state:col}:{raw:(CR_AGENCIES.find(x=>x.code===col)||{}).raw};return '<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(filter)+')\'':'')+'>'+fmt(a.length)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=crExportBar()+table;
-}</script></body><script>
+ for(const row of rows){const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));table+='<tr><td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\'':'')+'>'+(a.length?crCountHTML(a):'–')+'</td>').join('');table+='<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crCountHTML(rw)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';}
+ table+='</tbody><tfoot><tr><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1])),filter=type==='division'?{state:col}:{raw:(CR_AGENCIES.find(x=>x.code===col)||{}).raw};return '<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(filter)+')\'':'')+'>'+crCountHTML(a)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+crCountHTML(W)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=crExportBar()+table;
+}
+/* Target Works — shared Firebase data with a local cache for fast rendering. */
+const TW_STORAGE_KEY='ph53_test_target_works_v1';
+let CR_TARGETS=(()=>{try{const v=JSON.parse(localStorage.getItem(TW_STORAGE_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}})();
+let CR_TARGET_MATCHES=[];
+function twPersist(){try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS));return true}catch(e){console.warn('Target Works local cache save failed',e);return false}}
+async function twWriteShared(records,alreadyAuthenticated=false){
+ if(!DB||!FB_READY)throw new Error('Firebase is not connected. Refresh the Dashboard and try again.');
+ let signedHere=false;
+ try{
+  if(!alreadyAuthenticated){await ensureAdmin();signedHere=true}
+  const clean=Array.isArray(records)?records:[];
+  await DB.doc('ph53/targets').set({r:JSON.stringify(clean),t:Date.now()});
+  return true;
+ }finally{
+  if(signedHere&&FB_AUTH?.currentUser){const authMod=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');await authMod.signOut(FB_AUTH)}
+ }
+}
+window.addEventListener('storage',e=>{if(e.key===TW_STORAGE_KEY){try{const v=JSON.parse(e.newValue||'[]');CR_TARGETS=Array.isArray(v)?v:[];if(document.querySelector('#wr'))wl();if(document.querySelector('#crMatrix'))crRenderTable();}catch(err){console.warn('Target Works sync failed',err)}}});
+const twNorm=v=>String(v??'').toUpperCase().replace(/&/g,'AND').replace(/[^A-Z0-9]/g,'').trim();
+const twKey=(name,div,agency)=>[twNorm(name),twNorm(div),twNorm(agency)].join('::');
+function twMainKey(r){return twKey(r[0],r[2],r[1])}
+function crIsTarget(r){return CR_TARGETS.some(t=>t.key===twMainKey(r))}
+function crCountHTML(arr){const F=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});if(!window.__CR_FROM_TARGET_MANAGER)return F(arr.length);const target=arr.filter(crIsTarget).length,ongoing=arr.length-target;if(!(target>0))return '<span class="tw-counts"><b class="tw-ongoing">'+F(arr.length)+'</b></span>';if(!(ongoing>0))return '<span class="tw-counts"><b class="tw-target">'+F(target)+'</b></span>';return '<span class="tw-counts"><b class="tw-ongoing">'+F(ongoing)+'</b><span class="tw-sep"> / </span><b class="tw-target">'+F(target)+'</b></span>'}
+function targetWorksHome(){
+ $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Target Works Management</h2><p class="mu">Upload or edit the annual Target Works. Target progress summaries and export options are available below.</p><div class="card"><h3>Upload Target Works</h3><input id="twFile" type="file" accept=".xlsx,.xls,.csv"><div class="fl"><button class="back" onclick="twUpload()">Upload Target Works</button><button class="back" onclick="twEdit()">Edit Target Works</button></div><p id="twMsg" class="mu"></p></div><div class="card"><h3>Custom Range Summary</h3><p class="mu">Custom progress range summary with Ongoing / Target split.</p><button class="opt" onclick="targetCustomRangeHome()"><i class="tl">📊</i><div><b>Open Custom Range Summary</b><small>Copy, Download PDF and Download Excel are available in this summary.</small></div><em>Open</em></button></div><div class="card"><h3>Target Works Only Summary</h3><p class="mu">Summary of Target Works only.</p><select id="twOnlySummaryType" class="back"><option value="0">Agency × Progress</option><option value="1">Year × Agency</option><option value="2">State × Agency</option><option value="3">PB Item × Status</option><option value="4">Division × State</option></select><button class="back" onclick="twOpenSummary(&quot;target&quot;,&quot;twOnlySummaryType&quot;)">Open Target Works Only Summary</button></div><div class="card"><h3>Target Works Lists</h3><button class="opt" onclick="twShowWorks(\'compare\')"><i class="tl">📋</i><div><b>Target vs Ongoing Works List</b><small>All Main Works; Target Works highlighted in red</small></div><em>Open</em></button><button class="opt" onclick="twShowWorks(\'target\')"><i class="tl">🎯</i><div><b>Target Works Only List</b><small>Only matched Target Works</small></div><em>Open</em></button></div>';
+ $('#dt').insertAdjacentHTML('beforeend','<div id="twList" class="card" hidden></div>');
+ $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
+}
+function twShowWorks(mode){
+ works(null,'targetWorksHome()',true);
+ S.extra=r=>mode==='target'?crIsTarget(r):true;
+ S.limit=100;wl();
+ const dt=$('#dt'),wr=$('#wr'),h=dt.querySelector('h2');
+ const old=$('#twExportBar');if(old)old.remove();
+ const bars=[...dt.querySelectorAll('#workExport')];
+ if(bars.length>1)bars.slice(0,-1).forEach(x=>x.remove());
+ const picks=[...dt.querySelectorAll('details.exportPick')];
+ if(picks.length>1)picks.slice(0,-1).forEach(x=>{const b=x.closest('#workExport');if(b)b.remove();else x.remove()});
+ const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
+ if(h)h.insertAdjacentElement('afterend',p);else dt.appendChild(p);
+ if(wr)wr.style.cssText='display:block!important;visibility:visible!important';
+}
+function twShowSummary(mode,summaryIndex){
+ const W=D.w||[],base=mode==='target'?W.filter(crIsTarget):W;
+ const defs=[
+  {title:'Agency × Progress',rows:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),cols:['0–25%','26–50%','51–75%','76–95%','96%','97%','98%','99%','100%'],row:r=>r[1],col:r=>{const n=Number(r[7]);return n<=25?'0–25%':n<=50?'26–50%':n<=75?'51–75%':n<=95?'76–95%':n===96?'96%':n===97?'97%':n===98?'98%':n===99?'99%':'100%';}},
+  {title:'Year × Agency',rows:[...new Set(base.map(r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4])))].sort(),cols:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),row:r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4]),col:r=>r[1]},
+  {title:'State × Agency',rows:[...new Set(base.map(r=>r[3]))].sort(),cols:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),row:r=>r[3],col:r=>r[1]},
+  {title:'PB Item × Status',rows:[...new Set(base.map(r=>r[5]))].sort(),cols:['Completed','WIP'],row:r=>r[5],col:r=>r[8]==='Completed'?'Completed':'WIP'},
+  {title:'Division × State',rows:[...new Set(base.map(r=>r[2]))].sort(),cols:[...new Set(base.map(r=>r[3]))].sort(),row:r=>r[2],col:r=>r[3]}
+ ];
+ const selected=Number.isInteger(summaryIndex)?defs[summaryIndex]:null;if(!selected)return;
+ const fmt=n=>Number(n||0).toLocaleString('en-IN');
+ let html='<p><button class="back" onclick="targetWorksHome()">Back to Target Works Management</button></p><h2>'+(mode==='target'?'Target Works Only Summary':'Target vs Ongoing Summary')+'</h2><p class="mu">'+(mode==='target'?'Only Target Works are counted.':'Ongoing counts are black and Target counts are red. Target Works remain included within Total Works.')+'</p>';
+ for(const d of [selected]){
+  html+='<h2>'+crEsc(d.title)+'</h2><div class="sc"><table><thead><tr><th>'+crEsc(d.title.split(' × ')[0])+'</th>'+d.cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+  for(const row of d.rows){
+   const arr=base.filter(r=>d.row(r)===row);
+   html+='<tr><td style="text-align:left">'+crEsc(row==null?'NA':row)+'</td>'+d.cols.map(col=>{const cell=arr.filter(r=>d.col(r)===col);return '<td>'+(mode==='target'?fmt(cell.length):crCountHTML(cell))+'</td>'}).join('')+'<td><b>'+(mode==='target'?fmt(arr.length):crCountHTML(arr))+'</b></td></tr>';
+  }
+  const totals=d.cols.map(col=>base.filter(r=>d.col(r)===col));
+  html+='</tbody><tfoot><tr><td><b>Total</b></td>'+totals.map(a=>'<td><b>'+(mode==='target'?fmt(a.length):crCountHTML(a))+'</b></td>').join('')+'<td><b>'+(mode==='target'?fmt(base.length):crCountHTML(base))+'</b></td></tr></tfoot></table></div>';
+ }
+ const toolbar='<div class="fl" style="display:flex!important;flex-wrap:wrap;gap:9px;margin:12px 0;padding:12px;border:1px solid #d9ad55;border-radius:10px"><button type="button" class="back" onclick="twSummaryExport(&quot;copy&quot;)">Copy</button><button type="button" class="back" onclick="twSummaryExport(&quot;pdf&quot;)">Download PDF</button><button type="button" class="back" onclick="twSummaryExport(&quot;excel&quot;)">Download Excel</button><span id="twSummaryExportMsg" class="mu" role="status"></span></div>';
+ html=html.replace('</p><h2>','</p>'+toolbar+'<h2>');
+ $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
+}
+function twOpenSummary(mode,id){const el=$('#'+id);if(el)twShowSummary(mode,Number(el.value));}
+function twSummaryExport(action){
+ const table=$('#dt .sc table'),msg=$('#twSummaryExportMsg');if(!table||!msg)return;
+ const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{
+  const x={v:(cell.innerText||cell.textContent||'').trim(),s:row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1};
+  const on=cell.querySelector('.tw-ongoing'),tg=cell.querySelector('.tw-target'),sep=cell.querySelector('.tw-sep');
+  if(on||tg){x.runs=[];if(on)x.runs.push({text:on.textContent});if(sep)x.runs.push({text:sep.textContent});if(tg)x.runs.push({text:tg.textContent,color:'FFFF0000'});}
+  G[ri+','+ci]=x;
+ }));
+ const title='PH-53 '+($('#dt h2')?.textContent||'Target Works Summary');
+ if(action==='copy'){cp(G,msg);return}
+ if(action==='pdf'){printGridPDF(G,title,msg);return}
+ if(action==='excel'){sv(title+'.xlsx',xlsx([['Summary',{G,M:[]}]]),msg);return}
+}
+function twRenderList(){
+ const root=$('#twList');if(!root)return;root.hidden=false;root.removeAttribute('hidden');
+ root.innerHTML='<h2>Edit / Delete Works ('+CR_TARGETS.length+')</h2><p class="mu">Save updates the linked Main Work details. Delete removes the same Work from both Main Works List and Target Works for everyone.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button> <button type="button" style="background:#b42318;color:#fff;border:0;border-radius:8px;padding:8px 12px" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
+}
+async function twSaveEdit(i){
+ const t=CR_TARGETS[i];if(!t)return;
+ const name=$('#twName_'+i)?.value.trim(),division=$('#twDiv_'+i)?.value.trim(),agency=$('#twAgency_'+i)?.value.trim();
+ const msg=$('#twEditMsg');
+ if(!name||!division||!agency){if(msg)msg.textContent='All three fields are required.';return}
+ const key=twKey(name,division,agency);
+ if(CR_TARGETS.some((x,j)=>j!==i&&x.key===key)){if(msg)msg.textContent='This Target Work already exists.';return}
+ const match=(D.w||[]).filter(r=>twMainKey(r)===key);
+ if(match.length!==1){if(msg)msg.textContent='Details must match exactly one Main Works List record.';return}
+ const next=CR_TARGETS.slice();next[i]={key,name:match[0][0],division:match[0][2],agency:match[0][1]};
+ if(msg)msg.textContent='Saving shared Target Works...';
+ try{await twWriteShared(next);CR_TARGETS=next;twPersist();twRenderList();const saved=$('#twEditMsg');if(saved)saved.textContent='Target Work updated in shared Firebase data. Main Works List was not changed.'}
+ catch(e){if(msg)msg.textContent='Target Work was not saved: '+(e.message||e)}
+}
+async function twUpload(){
+ const file=$('#twFile')?.files?.[0],msg=$('#twMsg');if(!file){msg.textContent='Please select the Target Works Excel file.';return}
+ msg.textContent='Reading Target Works file...';
+ try{
+  const sheets=await readX(await file.arrayBuffer());let records=[],issues=[],matched=0,ambiguous=0,unmatched=0;
+  for(const [sheetName,rows] of sheets){
+   let header=-1,ix={};
+   for(let i=0;i<Math.min(rows.length,15);i++){
+    const h=(rows[i]||[]).map(x=>twNorm(x));
+    const find=(terms)=>h.findIndex(x=>terms.some(t=>x.includes(t)));
+    const nm=find(['SHORTNAMEOFWORK','SHORTNAME','NAMEOFWORK']),dv=find(['DIVISION']),ag=find(['EXECUTINGAGENCYRLY','EXECUTINGAGENCY']);
+    if(nm>=0&&dv>=0&&ag>=0){header=i;ix={nm,dv,ag};break}
+   }
+   if(header<0){issues.push(sheetName+': required headers not found');continue}
+   for(let i=header+1;i<rows.length;i++){
+    const row=rows[i]||[],name=String(row[ix.nm]??'').trim(),division=String(row[ix.dv]??'').trim(),agency=String(row[ix.ag]??'').trim();
+    if(!name||!division||!agency)continue;
+    const key=twKey(name,division,agency),hits=(D.w||[]).filter(r=>twMainKey(r)===key);
+    if(hits.length===1){if(!records.some(t=>t.key===key))records.push({key,name:hits[0][0],division:hits[0][2],agency:hits[0][1]});matched++}
+    else if(hits.length>1){ambiguous++;issues.push('Ambiguous: '+name+' / '+division+' / '+agency)}
+    else{unmatched++;issues.push('Not found: '+name+' / '+division+' / '+agency)}
+   }
+  }
+  if(!records.length){msg.textContent='No unique matches found. '+issues.slice(0,5).join(' | ');return}
+  msg.textContent='Saving Target Works to shared Firebase...';
+  await twWriteShared(records);
+  CR_TARGETS=records;CR_TARGET_MATCHES=issues;twPersist();twRenderList();
+  msg.textContent='Saved '+records.length+' uniquely matched Target Works to shared Firebase. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
+ }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
+}
+function twEdit(){twRenderList();const root=$('#twList');if(root){root.hidden=false;root.removeAttribute('hidden');root.scrollIntoView({behavior:'smooth',block:'start'})}const msg=$('#twMsg');if(msg)msg.textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}
+async function twDelete(i){
+ const target=CR_TARGETS[i];if(!target)return;
+ if(!confirm('Delete this Work from BOTH Target Works and Main Works List for all users? The previous Main Works data will be saved in Update History.'))return;
+ const msg=$('#twEditMsg');if(msg)msg.textContent='Checking shared Main Works data...';
+ let signed=false,signOut=null;
+ try{
+  const latest=await readExistingCloud();
+  const matches=latest.rows.map((r,index)=>({r,index})).filter(x=>twMainKey(x.r)===target.key);
+  if(matches.length!==1)throw new Error(matches.length?'More than one matching Main Work was found. No changes were made.':'Matching Main Work was not found. No changes were made.');
+  if(latest.rows.length<=1)throw new Error('The last remaining Main Work cannot be deleted.');
+  await ensureAdmin();signed=true;
+  const authMod=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');
+  signOut=()=>authMod.signOut(FB_AUTH);
+  const next=latest.rows.slice();next.splice(matches[0].index,1);
+  if(msg)msg.textContent='Deleting the linked Work from shared Main Works data...';
+  const result=await save(next,latest.rows,latest.cols,latest.cols);
+  if(result.startsWith('Cloud save failed:'))throw new Error(result);
+  const shared=await readCloudDoc('ph53/targets');
+  const current=shared.exists&&typeof shared.data().r==='string'?JSON.parse(shared.data().r):CR_TARGETS;
+  const filtered=(Array.isArray(current)?current:[]).filter(x=>x.key!==target.key);
+  await twWriteShared(filtered,true);
+  CR_TARGETS=filtered;twPersist();D=build(next);if(latest.cols.length)D.cols=latest.cols;paint();
+  twRenderList();
+  const saved=$('#twEditMsg');if(saved)saved.textContent='Deleted from Main Works List and Target Works. The change is saved to shared Firebase and will sync for all users.';
+ }catch(e){const current=$('#twEditMsg');if(current)current.textContent='Delete failed: '+(e.message||e)+'.';}
+ finally{if(signed&&FB_AUTH?.currentUser){try{if(!signOut){const authMod=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js');signOut=()=>authMod.signOut(FB_AUTH)}await signOut()}catch(e){}}}
+}
+
+</script></body><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js");

@@ -1051,8 +1051,11 @@ function crRenderTable(){
 }
 /* Target Works — isolated test implementation. All edits remain in this browser session;
    this test build never writes Target/Main List changes to Firebase. */
-let CR_TARGETS=[];
+const TW_STORAGE_KEY='ph53_test_target_works_v1';
+let CR_TARGETS=(()=>{try{const v=JSON.parse(localStorage.getItem(TW_STORAGE_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}})();
 let CR_TARGET_MATCHES=[];
+function twPersist(){try{localStorage.setItem(TW_STORAGE_KEY,JSON.stringify(CR_TARGETS));return true}catch(e){console.warn('Target Works local save failed',e);return false}}
+window.addEventListener('storage',e=>{if(e.key===TW_STORAGE_KEY){try{const v=JSON.parse(e.newValue||'[]');CR_TARGETS=Array.isArray(v)?v:[];if(document.querySelector('#wr'))wl();if(document.querySelector('#crMatrix'))crRenderTable();}catch(err){console.warn('Target Works sync failed',err)}}});
 const twNorm=v=>String(v??'').toUpperCase().replace(/&/g,'AND').replace(/[^A-Z0-9]/g,'').trim();
 const twKey=(name,div,agency)=>[twNorm(name),twNorm(div),twNorm(agency)].join('::');
 function twMainKey(r){return twKey(r[0],r[2],r[1])}
@@ -1092,7 +1095,7 @@ async function twUpload(){
    }
   }
   if(!records.length){msg.textContent='No unique matches found. '+issues.slice(0,5).join(' | ');return}
-  CR_TARGETS=records;CR_TARGET_MATCHES=issues;twRenderList();
+  CR_TARGETS=records;CR_TARGET_MATCHES=issues;twPersist();twRenderList();
   msg.textContent='Loaded '+records.length+' uniquely matched Target Works. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
  }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
 }
@@ -1100,7 +1103,7 @@ function twEdit(){twRenderList();$('#twMsg').textContent='Select Delete beside a
 function twDelete(i){
  const t=CR_TARGETS[i];if(!t)return;
  if(!confirm('Delete "'+t.name+'" from Target Works AND remove the matching record from the Main Works List in this test session? This cannot be undone after leaving this page.'))return;
- const key=t.key;CR_TARGETS.splice(i,1);
+ const key=t.key;CR_TARGETS.splice(i,1);twPersist();
  const remaining=(D.w||[]).filter(r=>twMainKey(r)!==key);
  D=build(remaining);paint();twRenderList();
  const msg=$('#twMsg');if(msg)msg.textContent='Deleted from Target Works and Main Works List in this test session. No Firebase/production data was changed.';

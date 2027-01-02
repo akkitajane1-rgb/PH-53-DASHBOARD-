@@ -1054,7 +1054,7 @@ function crRenderTable(){
  const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0}),cost=a=>a.reduce((s,r)=>s+(Number(r[6])||0),0);
  const agencies=CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw)).map(a=>a.code);
  if(type==='custom'){
-  let table='<div class="sc"><table><thead><tr><th>Executing Agency</th>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>'<th>'+(g.from===g.to?g.from+'%':g.from+'–'+g.to+'%')+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
+  let table='<div class="sc"><table><thead><tr><th>Executing Agency</th>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>'<th>'+(Number(g.from)===Number(g.to)?g.from+'%':g.from+'–'+g.to+'%')+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
   for(const ag of CR_AGENCIES.filter(a=>W.some(r=>r[1]===a.raw))){
    const ar=W.filter(r=>r[1]===ag.raw);
    table+='<tr><td class="'+(ar.length?'lk':'z')+'" '+(ar.length?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'><b>'+crEsc(ag.code)+'</b></td>';

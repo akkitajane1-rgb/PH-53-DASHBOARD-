@@ -1080,7 +1080,7 @@ function twShowWorks(mode){
 function twShowSummary(mode){
  const W=D.w||[],base=mode==='target'?W.filter(crIsTarget):W;
  const defs=[
-  {title:'Agency × Progress',rows:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),cols:['0–25%','26–50%','51–75%','76–95%','96%','97%','98%','99%','100%'],row:r=>r[1],col:r=>{const n=Number(r[7]);return n<=25?0:n<=50?1:n<=75?2:n<=95?3:n===96?4:n===97?5:n===98?6:n===99?7:8;}},
+  {title:'Agency × Progress',rows:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),cols:['0–25%','26–50%','51–75%','76–95%','96%','97%','98%','99%','100%'],row:r=>r[1],col:r=>{const n=Number(r[7]);return n<=25?'0–25%':n<=50?'26–50%':n<=75?'51–75%':n<=95?'76–95%':n===96?'96%':n===97?'97%':n===98?'98%':n===99?'99%':'100%';}},
   {title:'Year × Agency',rows:[...new Set(base.map(r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4])))].sort(),cols:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),row:r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4]),col:r=>r[1]},
   {title:'State × Agency',rows:[...new Set(base.map(r=>r[3]))].sort(),cols:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),row:r=>r[3],col:r=>r[1]},
   {title:'PB Item × Status',rows:[...new Set(base.map(r=>r[5]))].sort(),cols:['Completed','WIP'],row:r=>r[5],col:r=>r[8]==='Completed'?'Completed':'WIP'},

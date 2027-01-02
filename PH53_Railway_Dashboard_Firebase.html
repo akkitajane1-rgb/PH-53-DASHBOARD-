@@ -1075,10 +1075,12 @@ function twShowWorks(mode){
  works(null,'targetWorksHome()',true);
  S.extra=r=>mode==='target'?crIsTarget(r):true;
  S.limit=100;wl();
+ const wr=$('#wr');
  let exp=$('#workExport');
- if(!exp){exp=document.createElement('div');exp.id='workExport';const root=$('#wr');if(root)root.parentNode.insertBefore(exp,root);}
- exp.hidden=false;exp.style.display='block';
- exp.innerHTML='<p><button class="back" onclick="dlw()">Download Excel</button> <button class="back" onclick="cpw()">Copy</button> <button class="back" onclick="pdfw()">Download PDF</button> <span id="dm2" class="mu"></span></p>';
+ if(!exp){exp=document.createElement('div');exp.id='workExport';if(wr)wr.parentNode.insertBefore(exp,wr);else $('#dt').appendChild(exp);}
+ exp.hidden=false;exp.style.display='block';exp.style.visibility='visible';
+ exp.innerHTML=wExportUI()+'<p class="fl" style="margin:10px 0"><button class="back" type="button" onclick="dlw()">Download Excel</button><button class="back" type="button" onclick="cpw()">Copy</button><button class="back" type="button" onclick="pdfw()">Download PDF</button><span id="dm2" class="mu" role="status"></span></p>';
+ if(wr&&exp.nextElementSibling!==wr)wr.parentNode.insertBefore(exp,wr);
  const h=$('#dt h2');if(h)h.textContent=mode==='target'?'Target Works Only — Works List':'Target vs Ongoing — Works List';
  const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
  if(h)h.insertAdjacentElement('afterend',p);

@@ -485,7 +485,7 @@ function combinedSummary(){
  html+='</tbody><tfoot><tr><td colspan="2"><b>Grand Total</b></td>'+grand.map(v=>'<td><b>'+n0(v)+'</b></td>').join('')+'<td><b>'+n0(grandTotal)+'</b></td></tr></tfoot></table></div><p class="mu">Grand Total: '+n0(grandTotal)+' works</p>';
  $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)
 }
-function sums(){window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p><button class="opt" onclick="customRangeHome()"><i class="tl">📈</i><div><b>Custom Range Summary</b><small>Progress range with Division-wise, Progress-wise and Year-wise matrices</small></div><em>Open</em></button>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+dlui();
+function sums(){window.__CR_FROM_TARGET_MANAGER=false;window.__PH53_YEARWISE_STANDALONE=false;$('#dt').innerHTML=`<p><button class="back" onclick="home()">Back</button></p><h2>Summaries</h2><p class="mu">Choose a summary. Inside it, tap a name to see its works.</p><button class="opt" onclick="customRangeHome()"><i class="tl">📈</i><div><b>Custom Range Summary</b><small>Progress range with Division-wise, Progress-wise and Year-wise matrices</small></div><em>Open</em></button>`+D.v.map((v,i)=>`<button class="opt" onclick="show(${i})"><i class="tl">${['🏢','📅','🗺️','🧱','🧭'][i]||'📈'}</i><div><b>${v.t}</b><small>${v.d}</small></div><em>${v.rows.length} rows</em></button>`).join('')+dlui();
 $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0)}
 const FN={nm:'short name of work',yr:'year of sanction',pb:'pb item (pb,lb,drm)',dv:'division',st:'state',ag:'executing agency rly',co:'current cost',pr:'%age phy. progress'};
 function build(W){const S=(a,f)=>a.reduce((x,r)=>x+f(r),0),ou=(i,p)=>{const s=new Set(W.map(r=>r[i]));return p.filter(x=>s.has(x)).concat([...s].filter(x=>!p.includes(x)).sort())};
@@ -919,7 +919,7 @@ if(!W.length){msg.textContent='These required headers were not found in any shee
 let dup=0;const previousW=D.w.map(r=>r.slice()),previousCols=[...(D.cols||[])],SS=new Set(add?D.w.map(r=>r.join('|')):[]),NN=W.filter(r=>add&&SS.has(r.join('|'))?(dup++,false):true),all=add?D.w.concat(NN):NN,nextD=build(all);nextD.cols=[...CS];
 const saveResult=await save(all,previousW,previousCols,[...CS]);if(saveResult.startsWith('Cloud save failed:')){msg.textContent=saveResult;return}D=nextD;paint();
 msg.textContent=`There are now ${n0(all.length)} works.${dup?` (${n0(dup)} existing rows skipped.)`:''} Sheets read: ${used.join(', ')}.${sn} `+saveResult}catch(e){msg.textContent='Could not read file: '+e.message}}
-function home(){$('#home').hidden=false;$('#dt').hidden=true;scrollTo(0,0)}
+function home(){window.__CR_FROM_TARGET_MANAGER=false;$('#home').hidden=false;$('#dt').hidden=true;scrollTo(0,0)}
 $('#hm').onclick=home;$('#hm').onkeydown=e=>{if(e.key=='Enter'||e.key==' ')home()};
 function summaryRowFilter(i,row){return i===0?{ag:row}:i===1?{year:row}:i===2?{state:row}:i===3?{pb:row}:{div:row}}
 function summaryCellFilter(i,row,col,k){return i===0?{ag:row,bucket:k}:i===1?{year:row,ag:col}:i===2?{state:row,ag:col}:i===3?{pb:row,status:col}:{div:row,state:col}}
@@ -1003,7 +1003,7 @@ function crAppendSummaryControls(restore){
  if(restore){$('#crDivision').value=CR_DIV||'';$('#crType').value=window.__CR_TYPE||'custom';}
  crRenderTable();
 }
-function crBackToSummary(){window.__CR_TYPE=$('#crType')?.value||'custom';customRangeHome(true);}
+function crBackToSummary(){window.__CR_TYPE=$('#crType')?.value||'custom';customRangeHome(true,!!window.__CR_FROM_TARGET_MANAGER);}
 function crOpen(filter){
  const f=filter||{};
  works(null,'crBackToSummary()');

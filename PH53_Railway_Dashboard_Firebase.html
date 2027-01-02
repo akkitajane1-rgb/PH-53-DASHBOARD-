@@ -1084,12 +1084,8 @@ function twShowWorks(mode){
  S.limit=100;wl();
  const dt=$('#dt'),wr=$('#wr'),h=dt.querySelector('h2');
  const old=$('#twExportBar');if(old)old.remove();
- const bar=document.createElement('section');bar.id='twExportBar';
- bar.setAttribute('style','display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%;box-sizing:border-box;margin:14px 0;padding:14px;border:2px solid #d9ad55;border-radius:12px;background:#fff;color:#17283d;z-index:20');
- bar.innerHTML='<div style="font-size:16px;font-weight:800;margin-bottom:10px;color:#17283d">WORKS LIST — COPY / DOWNLOAD</div>'+wExportUI()+'<div style="display:flex!important;flex-wrap:wrap;gap:9px;margin:12px 0"><button type="button" style="display:inline-block!important;visibility:visible!important;background:#173b5e;color:#fff;padding:11px 14px;border:0;border-radius:7px;font-weight:700" onclick="dlw()">Download Excel</button><button type="button" style="display:inline-block!important;visibility:visible!important;background:#173b5e;color:#fff;padding:11px 14px;border:0;border-radius:7px;font-weight:700" onclick="cpw()">Copy</button><button type="button" style="display:inline-block!important;visibility:visible!important;background:#173b5e;color:#fff;padding:11px 14px;border:0;border-radius:7px;font-weight:700" onclick="pdfw()">Download PDF</button></div><p id="dm2" style="display:block!important;min-height:20px;color:#334155" role="status"></p>';
- if(h)h.insertAdjacentElement('afterend',bar);else dt.insertAdjacentElement('afterbegin',bar);
  const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
- if(bar.nextSibling)bar.insertAdjacentElement('afterend',p);else dt.appendChild(p);
+ if(h)h.insertAdjacentElement('afterend',p);else dt.appendChild(p);
  if(wr)wr.style.cssText='display:block!important;visibility:visible!important';
 }
 function twShowSummary(mode,summaryIndex){

@@ -1084,6 +1084,10 @@ function twShowWorks(mode){
  S.limit=100;wl();
  const dt=$('#dt'),wr=$('#wr'),h=dt.querySelector('h2');
  const old=$('#twExportBar');if(old)old.remove();
+ const bars=[...dt.querySelectorAll('#workExport')];
+ if(bars.length>1)bars.slice(0,-1).forEach(x=>x.remove());
+ const picks=[...dt.querySelectorAll('details.exportPick')];
+ if(picks.length>1)picks.slice(0,-1).forEach(x=>{const b=x.closest('#workExport');if(b)b.remove();else x.remove()});
  const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
  if(h)h.insertAdjacentElement('afterend',p);else dt.appendChild(p);
  if(wr)wr.style.cssText='display:block!important;visibility:visible!important';

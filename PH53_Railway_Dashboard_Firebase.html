@@ -1075,6 +1075,7 @@ function crCountHTML(arr){const target=arr.filter(crIsTarget).length;const ongoi
 function targetWorksHome(){
  const summaryMenu=mode=>'<details class="target-summary-dropdown" style="display:block;width:100%;margin:10px 0 4px;border:1px solid #d9ad55;border-radius:9px;background:#fff;color:#17283d;overflow:hidden"><summary style="display:block;list-style:none;cursor:pointer;padding:14px 42px 14px 14px;font-weight:700;color:#17283d;background:#fff;position:relative">Choose Summary <span style="position:absolute;right:14px">▼</span></summary><div style="padding:8px;display:grid;gap:6px;background:#f4f6f9"><button class="back" style="display:block;width:100%;text-align:left;background:#fff;color:#17283d" onclick="twShowSummary(\''+mode+'\',0)">Agency × Progress</button><button class="back" style="display:block;width:100%;text-align:left;background:#fff;color:#17283d" onclick="twShowSummary(\''+mode+'\',1)">Year × Agency</button><button class="back" style="display:block;width:100%;text-align:left;background:#fff;color:#17283d" onclick="twShowSummary(\''+mode+'\',2)">State × Agency</button><button class="back" style="display:block;width:100%;text-align:left;background:#fff;color:#17283d" onclick="twShowSummary(\''+mode+'\',3)">PB Item × Status</button><button class="back" style="display:block;width:100%;text-align:left;background:#fff;color:#17283d" onclick="twShowSummary(\''+mode+'\',4)">Division × State</button></div></details>';
  $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Target Works Management</h2><p class="mu">Upload or edit the annual Target Works. The list opens only when you select a Works List option.</p><div class="card"><h3>Upload Target Works</h3><input id="twFile" type="file" accept=".xlsx,.xls,.csv"><div class="fl"><button class="back" onclick="twUpload()">Upload Target Works</button><button class="back" onclick="twEdit()">Edit Target Works</button></div><p id="twMsg" class="mu"></p></div><div class="card"><h3>Target Works Only Summary</h3>'+summaryMenu('target')+'</div><div class="card"><h3>Target vs Ongoing Summary</h3>'+summaryMenu('compare')+'</div><div class="card"><h3>Target Works Lists</h3><button class="opt" onclick="twShowWorks(\'compare\')"><i class="tl">📋</i><div><b>Target vs Ongoing Works List</b><small>All Main Works; Target Works highlighted in red</small></div><em>Open</em></button><button class="opt" onclick="twShowWorks(\'target\')"><i class="tl">🎯</i><div><b>Target Works Only List</b><small>Only matched Target Works</small></div><em>Open</em></button></div>';
+ $('#dt').insertAdjacentHTML('beforeend','<div id="twList" class="card" hidden></div>');
  $('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
 }
 function twShowWorks(mode){
@@ -1086,7 +1087,7 @@ function twShowWorks(mode){
  if(!exp){exp=document.createElement('div');exp.id='workExport';}
  exp.hidden=false;exp.removeAttribute('hidden');exp.style.cssText='display:block!important;visibility:visible!important;position:relative!important;width:100%;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);z-index:1;';
  exp.innerHTML='<b style="display:block;margin-bottom:8px">Copy / Download Works List</b>'+wExportUI()+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button class="back" type="button" onclick="dlw()">Download Excel</button><button class="back" type="button" onclick="cpw()">Copy</button><button class="back" type="button" onclick="pdfw()">Download PDF</button></div><p id="dm2" class="mu" role="status"></p>';
- if(wr)wr.insertAdjacentElement('afterend',exp);else $('#dt').appendChild(exp);
+ if(wr)wr.insertAdjacentElement('beforebegin',exp);else $('#dt').appendChild(exp);
  const h=$('#dt h2');if(h)h.textContent=mode==='target'?'Target Works Only — Works List':'Target vs Ongoing — Works List';
  const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
  if(h)h.insertAdjacentElement('afterend',p);
@@ -1115,7 +1116,7 @@ function twShowSummary(mode,summaryIndex){
  $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
 }
 function twRenderList(){
- const root=$('#twList');if(!root)return;
+ const root=$('#twList');if(!root)return;root.hidden=false;root.removeAttribute('hidden');
  root.innerHTML='<h2>Edit Target Works ('+CR_TARGETS.length+')</h2><p class="mu">Edit Target Works details below. Main Works List will not be changed.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
 }
 function twSaveEdit(i){
@@ -1128,7 +1129,7 @@ function twSaveEdit(i){
  const match=(D.w||[]).filter(r=>twMainKey(r)===key);
  if(match.length!==1){if(msg)msg.textContent='Details must match exactly one Main Works List record.';return}
  CR_TARGETS[i]={key,name:match[0][0],division:match[0][2],agency:match[0][1]};
- twPersist();twRenderList();
+ twPersist();twRenderList();const saved=$('#twEditMsg');if(saved)saved.textContent='Target Work updated successfully. Main Works List was not changed.';
 }
 async function twUpload(){
  const file=$('#twFile')?.files?.[0],msg=$('#twMsg');if(!file){msg.textContent='Please select the Target Works Excel file.';return}
@@ -1158,7 +1159,7 @@ async function twUpload(){
   msg.textContent='Loaded '+records.length+' uniquely matched Target Works. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
  }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
 }
-function twEdit(){twRenderList();$('#twMsg').textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}
+function twEdit(){twRenderList();const root=$('#twList');if(root){root.hidden=false;root.removeAttribute('hidden');root.scrollIntoView({behavior:'smooth',block:'start'})}const msg=$('#twMsg');if(msg)msg.textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}
 function twDelete(){const msg=$('#twMsg');if(msg)msg.textContent='Target Works cannot be deleted from this screen. Remove a work through the authorized Main Works List update process.';}
 
 </script></body><script>

@@ -1071,7 +1071,7 @@ function twRenderList(){
  const matched=CR_TARGETS.length;
  root.innerHTML='<h2>Current Target Works ('+matched+')</h2><p class="mu">Matched target works are shown below. Deleting one here also removes its matching work from the Main Works List in this test session, after confirmation.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td style="white-space:normal;text-align:left">'+crEsc(t.name)+'</td><td>'+crEsc(t.division)+'</td><td>'+crEsc(t.agency)+'</td><td><button class="back" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div>';
 }
-async function twUpload(){
+async async function twUpload(){
  const file=$('#twFile')?.files?.[0],msg=$('#twMsg');if(!file){msg.textContent='Please select the Target Works Excel file.';return}
  msg.textContent='Reading Target Works file...';
  try{

@@ -1013,7 +1013,7 @@ function crOpenTotal(){crOpen({});}
 function crExportBar(){return '<div class="fl" style="margin:10px 0"><button class="back" type="button" onclick="crExportSummary(\'copy\')">Copy</button><button class="back" type="button" onclick="crExportSummary(\'pdf\')">Download PDF</button><button class="back" type="button" onclick="crExportSummary(\'excel\')">Download Excel</button><span id="crExportMsg" class="mu" role="status"></span></div>'}
 function crExportSummary(action){
  const table=$('#crMatrix table'),msg=$('#crExportMsg');if(!table||!msg)return;
- const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{const v=(cell.innerText||cell.textContent||'').trim(),x={v,s:row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1};const on=cell.querySelector('.tw-ongoing'),tg=cell.querySelector('.tw-target'),sep=cell.querySelector('.tw-sep');if(on||tg){x.runs=[];if(on)x.runs.push({text:on.textContent});if(sep)x.runs.push({text:sep.textContent});if(tg)x.runs.push({text:tg.textContent,color:'FFD62839'});}G[ri+','+ci]=x}));
+ const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{const v=(cell.innerText||cell.textContent||'').trim(),tg=cell.querySelector('.tw-target'),x={v,s:tg?7:(row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1)};G[ri+','+ci]=x}));
  const title='PH-53 '+($('#crType')?.selectedOptions?.[0]?.textContent||'Summary')+' Summary';
  if(action==='copy'){cp(G,msg);return}
  if(action==='pdf'){printGridPDF(G,title,msg);return}

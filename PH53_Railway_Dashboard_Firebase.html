@@ -279,6 +279,8 @@ header{overflow:hidden}
 header p{display:block;width:max-content;max-width:none;white-space:nowrap;overflow:visible;animation:ph53-heading-marquee 24s linear infinite;will-change:transform}
 @keyframes ph53-heading-marquee{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){header p{animation:none;transform:none}}
+
+.tw-counts{white-space:nowrap}.tw-ongoing{color:var(--ink)}.tw-sep{color:var(--mut)}.tw-target{color:#d62839}
 </style><style>.works-list-scroll .wl.no-sn th:first-child,.works-list-scroll .wl.no-sn td:first-child{width:auto;min-width:120px;max-width:280px;padding-left:8px;padding-right:8px;text-align:left}</style></head><body>
 <header><div class="lamps"><i></i><i></i><i></i></div><div class="brandline" style="color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 1px 4px #000,0 0 6px #000;font-family:'Barlow Condensed','Arial Narrow',Impact,system-ui,sans-serif!important;font-weight:400!important;-webkit-text-stroke:0">WESTERN RAILWAY</div><div class="board" id="hm" role="button" tabindex="0" title="Home">PH-53</div><p>CUSTOMER AMENITIES · WORKS MONITORING DASHBOARD</p><div class="rail"></div></header>
 <main>
@@ -293,7 +295,7 @@ function paint(){const k=D.k;
 {const pc=k.w?k.d/k.w*100:0,ag=D.v[0].rows.map((a,j)=>[a,D.v[0].n[j].reduce((x,y)=>x+y,0)]).sort((a,b)=>b[1]-a[1]).slice(0,9),mx=ag[0]?ag[0][1]:1;
 $('#mini').innerHTML=`<div class="card"><h3>Completion</h3><div class="dn" style="--p:${pc.toFixed(1)}"><div><b>${pc.toFixed(1)}%</b><span>Completed</span></div></div><p class="mu">${n0(k.d)} of ${n0(k.w)} works</p></div><div class="card"><h3>Top agencies by works</h3>${ag.map(([a,c])=>`<div class="br"><span>${a}</span><div class="tr"><i style="width:${c/mx*100}%"></i></div><b>${n0(c)}</b></div>`).join('')}</div>`}
 $('#kp').innerHTML=`<div class="k"><b>${n0(k.w)}</b><span>Works</span></div><div class="k"><b>${n2(k.c)}</b><span>Cost (₹ crore)</span></div><div class="k"><b>${n0(k.d)}</b><span>Completed (${(k.d/k.w*100).toFixed(1)}%)</span><div class="pr"><i style="width:${k.d/k.w*100}%"></i></div></div><div class="k"><b>${n0(k.w-k.d)}</b><span>WIP</span></div>`;
-$('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>View works by Executing Agency or Division</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length+2} summaries, choose one to open</small></div><em>${D.v.length+2} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Select an Excel file; the data will update automatically</small></div><em>Update</em></button>`;
+$('#ls').innerHTML=`<button class="opt" onclick="worksMenu()"><i class="tl">📋</i><div><b>Works List</b><small>View works by Executing Agency or Division</small></div><em>${n0(k.w)} works</em></button><button class="opt" onclick="sums()"><i class="tl">📊</i><div><b>Summaries</b><small>${D.v.length+2} summaries, choose one to open</small></div><em>${D.v.length+2} summaries</em></button><button class="opt" onclick="upd()"><i class="tl">🔄</i><div><b>Update data</b><small>Select an Excel file; the data will update automatically</small></div><em>Update</em></button><button class="opt" onclick="targetWorksHome()"><i class="tl">🎯</i><div><b>Target Works</b><small>Upload, review and edit annual Division targets</small></div><em>Open</em></button>`;
 }
 const AGENCY_ORDER=['BCT','BRC','RTM','ADI','RJT','BVP','CAO','RLDA','RITES'];
 const AGENCY_KEYS={DRMBCT:'BCT',BCT:'BCT',DRMBRC:'BRC',BRC:'BRC',DRMRTM:'RTM',RTM:'RTM',DRMADI:'ADI',ADI:'ADI',DRMRJT:'RJT',RJT:'RJT',DRMBVP:'BVP',BVP:'BVP',CAOCWR:'CAO',CAOCONWR:'CAO',CAOCRSP:'CAO',CAO:'CAO',VCRLDA:'RLDA',RLDA:'RLDA',RITES:'RITES'};
@@ -1005,11 +1007,11 @@ function crRenderTable(){
    table+='<tr><td class="'+(ar.length?'lk':'z')+'" '+(ar.length?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'><b>'+crEsc(ag.code)+'</b></td>';
    for(const g of CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to))){
     const arr=ar.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);
-    table+='<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({raw:\''+ag.raw+'\',progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+fmt(arr.length)+'</td>';
+    table+='<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({raw:\''+ag.raw+'\',progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+crCountHTML(arr)+'</td>';
    }
    table+='<td class="'+(ar.length?'lk':'z')+'" '+(ar.length?'onclick="crOpen({raw:\''+ag.raw+'\'})"':'')+'><b>'+fmt(ar.length)+'</b></td><td>'+costFmt(cost(ar))+'</td></tr>';
   }
-  table+='</tbody><tfoot><tr class="sumrow"><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>{const arr=W.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);return '<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+fmt(arr.length)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+costFmt(cost(W))+'</td></tr></tfoot></table></div>';
+  table+='</tbody><tfoot><tr class="sumrow"><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+CR_GROUPS.filter(g=>W.some(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to)).map(g=>{const arr=W.filter(r=>Number(r[7])>=g.from&&Number(r[7])<=g.to);return '<td class="'+(arr.length?'lk':'z')+'" '+(arr.length?'onclick="crOpen({progressFrom:'+g.from+',progressTo:'+g.to+'})"':'')+'>'+crCountHTML(arr)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+crCountHTML(W)+'</b></td><td>'+costFmt(cost(W))+'</td></tr></tfoot></table></div>';
   root.innerHTML=crExportBar()+table;return;
  }
  let rows=[],cols=[],rowKey,cellFilter;
@@ -1021,7 +1023,65 @@ function crRenderTable(){
  let table='<div class="sc"><table><thead><tr><th>'+(type==='division'?'Division':type==='year'?'Year':'Progress (%)')+'</th>'+cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th><th>Cost</th></tr></thead><tbody>';
  for(const row of rows){const rw=rowWorks(row),cells=cols.map(col=>getCell(row,col));table+='<tr><td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+crEsc(type==='division'?String(row).toUpperCase():type==='progress'?row+'%':row)+'</b></td>';table+=cells.map((a,i)=>'<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(cellFilter(row,cols[i]))+')\'':'')+'>'+(a.length?fmt(a.length):'–')+'</td>').join('');table+='<td class="lk" onclick=\'crOpen('+JSON.stringify(type==='division'?{div:row}:type==='year'?{year:row}:{progress:row})+')\'><b>'+fmt(rw.length)+'</b></td><td>'+cost(rw).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr>';}
  table+='</tbody><tfoot><tr><td class="lk" onclick="crOpenTotal()"><b>Total</b></td>'+cols.map(col=>{const a=W.filter(r=>type==='division'?r[3]===col:CR_AGENCIES.some(x=>x.code===col&&x.raw===r[1])),filter=type==='division'?{state:col}:{raw:(CR_AGENCIES.find(x=>x.code===col)||{}).raw};return '<td class="'+(a.length?'lk':'z')+'" '+(a.length?'onclick=\'crOpen('+JSON.stringify(filter)+')\'':'')+'>'+fmt(a.length)+'</td>'}).join('')+'<td class="lk" onclick="crOpenTotal()"><b>'+fmt(W.length)+'</b></td><td>'+cost(W).toLocaleString('en-IN',{maximumFractionDigits:2})+'</td></tr></tfoot></table></div>';root.innerHTML=crExportBar()+table;
-}</script></body><script>
+}
+/* Target Works — isolated test implementation. All edits remain in this browser session;
+   this test build never writes Target/Main List changes to Firebase. */
+let CR_TARGETS=[];
+let CR_TARGET_MATCHES=[];
+const twNorm=v=>String(v??'').toUpperCase().replace(/&/g,'AND').replace(/[^A-Z0-9]/g,'').trim();
+const twKey=(name,div,agency)=>[twNorm(name),twNorm(div),twNorm(agency)].join('::');
+function twMainKey(r){return twKey(r[0],r[2],r[1])}
+function crIsTarget(r){return CR_TARGETS.some(t=>t.key===twMainKey(r))}
+function crCountHTML(arr){const t=arr.filter(crIsTarget).length,o=arr.length-t;return '<span class="tw-counts"><b class="tw-ongoing">'+fmt(o)+'</b><span class="tw-sep"> / </span><b class="tw-target">'+fmt(t)+'</b></span>'}
+function targetWorksHome(){
+ const rows=CR_TARGETS;
+ $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Target Works Management</h2><p class="mu">Target Works are marked against existing Main Works List records. Upload an Excel file containing Short Name of Work, Division and Executing Agency Rly. This test preview keeps all changes in this browser session only.</p><div class="card"><h3>Upload Target Works</h3><input id="twFile" type="file" accept=".xlsx,.xls,.csv"><div class="fl"><button class="back" onclick="twUpload()">Upload Target Works</button><button class="back" onclick="twEdit()">Edit Target Works</button></div><p id="twMsg" class="mu"></p></div><div id="twList"></div>';
+ $('#home').hidden=true;$('#dt').hidden=false;twRenderList();scrollTo(0,0);
+}
+function twRenderList(){
+ const root=$('#twList');if(!root)return;
+ const matched=CR_TARGETS.length;
+ root.innerHTML='<h2>Current Target Works ('+matched+')</h2><p class="mu">Matched target works are shown below. Deleting one here also removes its matching work from the Main Works List in this test session, after confirmation.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td style="white-space:normal;text-align:left">'+crEsc(t.name)+'</td><td>'+crEsc(t.division)+'</td><td>'+crEsc(t.agency)+'</td><td><button class="back" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div>';
+}
+async function twUpload(){
+ const file=$('#twFile')?.files?.[0],msg=$('#twMsg');if(!file){msg.textContent='Please select the Target Works Excel file.';return}
+ msg.textContent='Reading Target Works file...';
+ try{
+  const sheets=await readX(await file.arrayBuffer());let records=[],issues=[],matched=0,ambiguous=0,unmatched=0;
+  for(const [sheetName,rows] of sheets){
+   let header=-1,ix={};
+   for(let i=0;i<Math.min(rows.length,15);i++){
+    const h=(rows[i]||[]).map(x=>twNorm(x));
+    const find=(terms)=>h.findIndex(x=>terms.some(t=>x.includes(t)));
+    const nm=find(['SHORTNAMEOFWORK','SHORTNAME','NAMEOFWORK']),dv=find(['DIVISION']),ag=find(['EXECUTINGAGENCYRLY','EXECUTINGAGENCY']);
+    if(nm>=0&&dv>=0&&ag>=0){header=i;ix={nm,dv,ag};break}
+   }
+   if(header<0){issues.push(sheetName+': required headers not found');continue}
+   for(let i=header+1;i<rows.length;i++){
+    const row=rows[i]||[],name=String(row[ix.nm]??'').trim(),division=String(row[ix.dv]??'').trim(),agency=String(row[ix.ag]??'').trim();
+    if(!name||!division||!agency)continue;
+    const key=twKey(name,division,agency),hits=(D.w||[]).filter(r=>twMainKey(r)===key);
+    if(hits.length===1){if(!records.some(t=>t.key===key))records.push({key,name:hits[0][0],division:hits[0][2],agency:hits[0][1]});matched++}
+    else if(hits.length>1){ambiguous++;issues.push('Ambiguous: '+name+' / '+division+' / '+agency)}
+    else{unmatched++;issues.push('Not found: '+name+' / '+division+' / '+agency)}
+   }
+  }
+  if(!records.length){msg.textContent='No unique matches found. '+issues.slice(0,5).join(' | ');return}
+  CR_TARGETS=records;CR_TARGET_MATCHES=issues;twRenderList();
+  msg.textContent='Loaded '+records.length+' uniquely matched Target Works. Unmatched: '+unmatched+'. Ambiguous: '+ambiguous+'. '+(issues.length?'Review unmatched/ambiguous records: '+issues.slice(0,4).join(' | '):'All uploaded records matched uniquely.');
+ }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
+}
+function twEdit(){twRenderList();$('#twMsg').textContent='Select Delete beside a Target Work. The matching Main List record will also be removed in this test session.'}
+function twDelete(i){
+ const t=CR_TARGETS[i];if(!t)return;
+ if(!confirm('Delete "'+t.name+'" from Target Works AND remove the matching record from the Main Works List in this test session? This cannot be undone after leaving this page.'))return;
+ const key=t.key;CR_TARGETS.splice(i,1);
+ const remaining=(D.w||[]).filter(r=>twMainKey(r)!==key);
+ D=build(remaining);paint();twRenderList();
+ const msg=$('#twMsg');if(msg)msg.textContent='Deleted from Target Works and Main Works List in this test session. No Firebase/production data was changed.';
+}
+
+</script></body><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js");

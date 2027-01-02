@@ -870,10 +870,16 @@ async function persistExistingChange(index,original,t,updated,mode,signOut){
    await signOut();await editExistingData('Cloud data changed after this list was opened. The list has been refreshed; please search and select the work again. No changes were made.');return;
   }
   const next=latest.rows.slice();
+  const deletedTargetKey=mode==='delete'?twMainKey(latest.rows[index]):null;
   if(mode==='edit')next[index]=updated;else next.splice(index,1);
   if(!next.length)throw new Error('The last remaining work cannot be deleted.');
   const result=await save(next,latest.rows,latest.cols,latest.cols);
   if(result.startsWith('Cloud save failed:'))throw new Error(result);
+  if(deletedTargetKey){
+   const before=CR_TARGETS.length;
+   CR_TARGETS=CR_TARGETS.filter(t=>t.key!==deletedTargetKey);
+   if(CR_TARGETS.length!==before)twPersist();
+  }
   D=build(next);if(latest.cols.length)D.cols=latest.cols;paint();
   await signOut();
   await editExistingData(mode==='edit'?'Work updated successfully. Current works: '+next.length+'.': 'Work deleted from Current Works List. Current works: '+next.length+'. Previous complete data is available in Update History.');
@@ -1077,10 +1083,10 @@ function twShowWorks(mode){
  S.limit=100;wl();
  const wr=$('#wr');
  let exp=$('#workExport');
- if(!exp){exp=document.createElement('div');exp.id='workExport';if(wr)wr.parentNode.insertBefore(exp,wr);else $('#dt').appendChild(exp);}
- exp.hidden=false;exp.style.display='block';exp.style.visibility='visible';
- exp.innerHTML=wExportUI()+'<p class="fl" style="margin:10px 0"><button class="back" type="button" onclick="dlw()">Download Excel</button><button class="back" type="button" onclick="cpw()">Copy</button><button class="back" type="button" onclick="pdfw()">Download PDF</button><span id="dm2" class="mu" role="status"></span></p>';
- if(wr&&exp.nextElementSibling!==wr)wr.parentNode.insertBefore(exp,wr);
+ if(!exp){exp=document.createElement('div');exp.id='workExport';}
+ exp.hidden=false;exp.removeAttribute('hidden');exp.style.cssText='display:block!important;visibility:visible!important;position:relative!important;width:100%;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);z-index:1;';
+ exp.innerHTML='<b style="display:block;margin-bottom:8px">Copy / Download Works List</b>'+wExportUI()+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button class="back" type="button" onclick="dlw()">Download Excel</button><button class="back" type="button" onclick="cpw()">Copy</button><button class="back" type="button" onclick="pdfw()">Download PDF</button></div><p id="dm2" class="mu" role="status"></p>';
+ if(wr)wr.insertAdjacentElement('afterend',exp);else $('#dt').appendChild(exp);
  const h=$('#dt h2');if(h)h.textContent=mode==='target'?'Target Works Only — Works List':'Target vs Ongoing — Works List';
  const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
  if(h)h.insertAdjacentElement('afterend',p);
@@ -1153,14 +1159,7 @@ async function twUpload(){
  }catch(e){msg.textContent='Could not read Target Works file: '+(e.message||e)}
 }
 function twEdit(){twRenderList();$('#twMsg').textContent='Edit Target Works details and press Save. Main Works List remains unchanged.'}
-function twDelete(i){
- const t=CR_TARGETS[i];if(!t)return;
- if(!confirm('Delete "'+t.name+'" from Target Works AND remove the matching record from the Main Works List in this test session? This cannot be undone after leaving this page.'))return;
- const key=t.key;CR_TARGETS.splice(i,1);twPersist();
- const remaining=(D.w||[]).filter(r=>twMainKey(r)!==key);
- D=build(remaining);paint();twRenderList();
- const msg=$('#twMsg');if(msg)msg.textContent='Deleted from Target Works and Main Works List in this test session. No Firebase/production data was changed.';
-}
+function twDelete(){const msg=$('#twMsg');if(msg)msg.textContent='Target Works cannot be deleted from this screen. Remove a work through the authorized Main Works List update process.';}
 
 </script></body><script>
 if ("serviceWorker" in navigator) {

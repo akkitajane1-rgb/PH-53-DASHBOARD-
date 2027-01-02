@@ -1032,7 +1032,7 @@ const twNorm=v=>String(v??'').toUpperCase().replace(/&/g,'AND').replace(/[^A-Z0-
 const twKey=(name,div,agency)=>[twNorm(name),twNorm(div),twNorm(agency)].join('::');
 function twMainKey(r){return twKey(r[0],r[2],r[1])}
 function crIsTarget(r){return CR_TARGETS.some(t=>t.key===twMainKey(r))}
-function crCountHTML(arr){const t=arr.filter(crIsTarget).length,o=arr.length-t;return '<span class="tw-counts"><b class="tw-ongoing">'+fmt(o)+'</b><span class="tw-sep"> / </span><b class="tw-target">'+fmt(t)+'</b></span>'}
+function crCountHTML(arr){const t=arr.filter(crIsTarget).length,o=arr.length-t,F=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});return '<span class="tw-counts"><b class="tw-ongoing">'+F(o)+'</b><span class="tw-sep"> / </span><b class="tw-target">'+F(t)+'</b></span>'}
 function targetWorksHome(){
  const rows=CR_TARGETS;
  $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Target Works Management</h2><p class="mu">Target Works are marked against existing Main Works List records. Upload an Excel file containing Short Name of Work, Division and Executing Agency Rly. This test preview keeps all changes in this browser session only.</p><div class="card"><h3>Upload Target Works</h3><input id="twFile" type="file" accept=".xlsx,.xls,.csv"><div class="fl"><button class="back" onclick="twUpload()">Upload Target Works</button><button class="back" onclick="twEdit()">Edit Target Works</button></div><p id="twMsg" class="mu"></p></div><div id="twList"></div>';

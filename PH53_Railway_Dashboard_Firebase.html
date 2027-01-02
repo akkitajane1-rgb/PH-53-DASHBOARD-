@@ -1082,15 +1082,15 @@ function twShowWorks(mode){
  works(null,'targetWorksHome()',true);
  S.extra=r=>mode==='target'?crIsTarget(r):true;
  S.limit=100;wl();
- const wr=$('#wr');
- let exp=$('#workExport');
- if(!exp){exp=document.createElement('div');exp.id='workExport';}
- exp.hidden=false;exp.removeAttribute('hidden');exp.style.cssText='display:block!important;visibility:visible!important;position:relative!important;width:100%;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);z-index:1;';
- exp.innerHTML='<b style="display:block;margin-bottom:8px">Copy / Download Works List</b>'+wExportUI()+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button class="back" type="button" onclick="dlw()">Download Excel</button><button class="back" type="button" onclick="cpw()">Copy</button><button class="back" type="button" onclick="pdfw()">Download PDF</button></div><p id="dm2" class="mu" role="status"></p>';
- if(wr)wr.insertAdjacentElement('beforebegin',exp);else $('#dt').appendChild(exp);
- const h=$('#dt h2');if(h)h.textContent=mode==='target'?'Target Works Only — Works List':'Target vs Ongoing — Works List';
+ const dt=$('#dt'),wr=$('#wr'),h=dt.querySelector('h2');
+ const old=$('#twExportBar');if(old)old.remove();
+ const bar=document.createElement('section');bar.id='twExportBar';
+ bar.setAttribute('style','display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%;box-sizing:border-box;margin:14px 0;padding:14px;border:2px solid #d9ad55;border-radius:12px;background:#fff;color:#17283d;z-index:20');
+ bar.innerHTML='<div style="font-size:16px;font-weight:800;margin-bottom:10px;color:#17283d">WORKS LIST — COPY / DOWNLOAD</div>'+wExportUI()+'<div style="display:flex!important;flex-wrap:wrap;gap:9px;margin:12px 0"><button type="button" style="display:inline-block!important;visibility:visible!important;background:#173b5e;color:#fff;padding:11px 14px;border:0;border-radius:7px;font-weight:700" onclick="dlw()">Download Excel</button><button type="button" style="display:inline-block!important;visibility:visible!important;background:#173b5e;color:#fff;padding:11px 14px;border:0;border-radius:7px;font-weight:700" onclick="cpw()">Copy</button><button type="button" style="display:inline-block!important;visibility:visible!important;background:#173b5e;color:#fff;padding:11px 14px;border:0;border-radius:7px;font-weight:700" onclick="pdfw()">Download PDF</button></div><p id="dm2" style="display:block!important;min-height:20px;color:#334155" role="status"></p>';
+ if(h)h.insertAdjacentElement('afterend',bar);else dt.insertAdjacentElement('afterbegin',bar);
  const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';
- if(h)h.insertAdjacentElement('afterend',p);
+ if(bar.nextSibling)bar.insertAdjacentElement('afterend',p);else dt.appendChild(p);
+ if(wr)wr.style.cssText='display:block!important;visibility:visible!important';
 }
 function twShowSummary(mode,summaryIndex){
  const W=D.w||[],base=mode==='target'?W.filter(crIsTarget):W;

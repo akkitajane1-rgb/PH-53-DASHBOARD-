@@ -1135,7 +1135,19 @@ function twSummaryExport(action){
 }
 function twRenderList(){
  const root=$('#twList');if(!root)return;root.hidden=false;root.removeAttribute('hidden');
- root.innerHTML='<h2>Edit / Delete Works ('+CR_TARGETS.length+')</h2><p class="mu">Save updates the linked Main Work details. Delete removes the same Work from both Main Works List and Target Works for everyone.</p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button> <button type="button" style="background:#b42318;color:#fff;border:0;border-radius:8px;padding:8px 12px" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
+ root.innerHTML='<h2>Edit / Delete Works ('+CR_TARGETS.length+')</h2><p class="mu">Save updates the linked Main Work details. Delete removes the same Work from both Main Works List and Target Works for everyone.</p><label style="display:block;margin:12px 0 8px;color:#E8B85C;font-weight:600">Search Work <input id="twDeleteSearch" type="search" placeholder="Search by Work name, Division or Agency..." oninput="twFilterDeleteWorks(this.value)" style="display:block;width:100%;max-width:520px;margin-top:6px;padding:11px 12px;border:1px solid #49627b;border-radius:8px;background:#0b1c2d;color:#F5F7FA"></label><p id="twDeleteSearchCount" class="mu"></p><div class="sc"><table><thead><tr><th>Sr.</th><th>Short Name of Work</th><th>Division</th><th>Executing Agency</th><th>Action</th></tr></thead><tbody>'+CR_TARGETS.map((t,i)=>'<tr><td>'+(i+1)+'</td><td><input id="twName_'+i+'" value="'+crEsc(t.name).replace(/"/g,'&quot;')+'" style="min-width:220px;max-width:100%"></td><td><input id="twDiv_'+i+'" value="'+crEsc(t.division).replace(/"/g,'&quot;')+'" style="min-width:110px;max-width:100%"></td><td><input id="twAgency_'+i+'" value="'+crEsc(t.agency).replace(/"/g,'&quot;')+'" style="min-width:100px;max-width:100%"></td><td><button class="back" type="button" onclick="twSaveEdit('+i+')">Save</button> <button type="button" style="background:#b42318;color:#fff;border:0;border-radius:8px;padding:8px 12px" onclick="twDelete('+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div><p id="twEditMsg" class="mu"></p>';
+ twFilterDeleteWorks('');
+}
+function twFilterDeleteWorks(query){
+ const root=$('#twList');if(!root)return;
+ const q=String(query||'').trim().toLocaleLowerCase();
+ const rows=[...root.querySelectorAll('tbody tr')];let shown=0;
+ rows.forEach(row=>{
+  const values=[row.textContent,...[...row.querySelectorAll('input')].map(input=>input.value)].join(' ').toLocaleLowerCase();
+  const match=!q||values.includes(q);row.style.display=match?'':'none';if(match)shown++;
+ });
+ const count=$('#twDeleteSearchCount');
+ if(count)count.textContent=q?shown+' of '+rows.length+' Target Works found.':rows.length+' Target Works available.';
 }
 async function twSaveEdit(i){
  const t=CR_TARGETS[i];if(!t)return;

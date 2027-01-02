@@ -1067,9 +1067,37 @@ function twMainKey(r){return twKey(r[0],r[2],r[1])}
 function crIsTarget(r){return CR_TARGETS.some(t=>t.key===twMainKey(r))}
 function crCountHTML(arr){const target=arr.filter(crIsTarget).length;const ongoing=arr.length-target;const F=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});if(!(target>0))return '<span class="tw-counts"><b class="tw-ongoing">'+F(arr.length)+'</b></span>';if(!(ongoing>0))return '<span class="tw-counts"><b class="tw-target">'+F(target)+'</b></span>';return '<span class="tw-counts"><b class="tw-ongoing">'+F(ongoing)+'</b><span class="tw-sep"> / </span><b class="tw-target">'+F(target)+'</b></span>'}
 function targetWorksHome(){
- const rows=CR_TARGETS;
- $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Target Works Management</h2><p class="mu">Target Works are marked against existing Main Works List records. Upload an Excel file containing Short Name of Work, Division and Executing Agency Rly. This test preview keeps all changes in this browser session only.</p><div class="card"><h3>Upload Target Works</h3><input id="twFile" type="file" accept=".xlsx,.xls,.csv"><div class="fl"><button class="back" onclick="twUpload()">Upload Target Works</button><button class="back" onclick="twEdit()">Edit Target Works</button></div><p id="twMsg" class="mu"></p></div><div id="twList"></div>';
+ $('#dt').innerHTML='<p><button class="back" onclick="home()">Back</button></p><h2>Target Works Management</h2><p class="mu">Manage annual Target Works and view their summaries and works lists. All target settings in this test preview remain local to this browser.</p><div class="card"><h3>Upload Target Works</h3><input id="twFile" type="file" accept=".xlsx,.xls,.csv"><div class="fl"><button class="back" onclick="twUpload()">Upload Target Works</button><button class="back" onclick="twEdit()">Edit Target Works</button></div><p id="twMsg" class="mu"></p></div><h2>Target Works Summaries</h2><button class="opt" onclick="twShowSummary('compare')"><i class="tl">📊</i><div><b>Target vs Ongoing Summary</b><small>Ongoing in black · Target in red</small></div><em>Open</em></button><button class="opt" onclick="twShowSummary('target')"><i class="tl">🎯</i><div><b>Target Works Only Summary</b><small>Show counts for Target Works only</small></div><em>Open</em></button><h2>Target Works Lists</h2><button class="opt" onclick="twShowWorks('compare')"><i class="tl">📋</i><div><b>Target vs Ongoing Works List</b><small>All works, with Target Works highlighted in red</small></div><em>Open</em></button><button class="opt" onclick="twShowWorks('target')"><i class="tl">🎯</i><div><b>Target Works Only List</b><small>Show only the Target Works</small></div><em>Open</em></button><div id="twList"></div>';
  $('#home').hidden=true;$('#dt').hidden=false;twRenderList();scrollTo(0,0);
+}
+function twShowWorks(mode){
+ works(null,'targetWorksHome()',true);
+ S.extra=r=>mode==='target'?crIsTarget(r):true;
+ S.limit=100;wl();
+ const h=$('#dt h2');if(h)h.textContent=mode==='target'?'Target Works Only — Works List':'Target vs Ongoing — Works List';
+ const p=document.createElement('p');p.className='mu';p.textContent=mode==='target'?'Only matched Target Works are shown.':'All Main Works are shown; Target Works are highlighted in red.';if(h)h.insertAdjacentElement('afterend',p);
+}
+function twShowSummary(mode){
+ const W=D.w||[],base=mode==='target'?W.filter(crIsTarget):W;
+ const defs=[
+  {title:'Agency × Progress',rows:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),cols:['0–25%','26–50%','51–75%','76–95%','96%','97%','98%','99%','100%'],row:r=>r[1],col:r=>{const n=Number(r[7]);return n<=25?0:n<=50?1:n<=75?2:n<=95?3:n===96?4:n===97?5:n===98?6:n===99?7:8;}},
+  {title:'Year × Agency',rows:[...new Set(base.map(r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4])))].sort(),cols:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),row:r=>r[4]==null||String(r[4]).trim()===''?'NA':String(r[4]),col:r=>r[1]},
+  {title:'State × Agency',rows:[...new Set(base.map(r=>r[3]))].sort(),cols:[...new Set(base.map(r=>r[1]))].sort((a,b)=>agencyRank(a)-agencyRank(b)),row:r=>r[3],col:r=>r[1]},
+  {title:'PB Item × Status',rows:[...new Set(base.map(r=>r[5]))].sort(),cols:['Completed','WIP'],row:r=>r[5],col:r=>r[8]==='Completed'?'Completed':'WIP'},
+  {title:'Division × State',rows:[...new Set(base.map(r=>r[2]))].sort(),cols:[...new Set(base.map(r=>r[3]))].sort(),row:r=>r[2],col:r=>r[3]}
+ ];
+ const fmt=n=>Number(n||0).toLocaleString('en-IN');
+ let html='<p><button class="back" onclick="targetWorksHome()">Back to Target Works Management</button></p><h2>'+(mode==='target'?'Target Works Only Summary':'Target vs Ongoing Summary')+'</h2><p class="mu">'+(mode==='target'?'Only Target Works are counted.':'Ongoing counts are black and Target counts are red. Target Works remain included within Total Works.')+'</p>';
+ for(const d of defs){
+  html+='<h2>'+crEsc(d.title)+'</h2><div class="sc"><table><thead><tr><th>'+crEsc(d.title.split(' × ')[0])+'</th>'+d.cols.map(c=>'<th>'+crEsc(c)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+  for(const row of d.rows){
+   const arr=base.filter(r=>d.row(r)===row);
+   html+='<tr><td style="text-align:left">'+crEsc(row==null?'NA':row)+'</td>'+d.cols.map(col=>{const cell=arr.filter(r=>d.col(r)===col);return '<td>'+(mode==='target'?fmt(cell.length):crCountHTML(cell))+'</td>'}).join('')+'<td><b>'+(mode==='target'?fmt(arr.length):crCountHTML(arr))+'</b></td></tr>';
+  }
+  const totals=d.cols.map(col=>base.filter(r=>d.col(r)===col));
+  html+='</tbody><tfoot><tr><td><b>Total</b></td>'+totals.map(a=>'<td><b>'+(mode==='target'?fmt(a.length):crCountHTML(a))+'</b></td>').join('')+'<td><b>'+(mode==='target'?fmt(base.length):crCountHTML(base))+'</b></td></tr></tfoot></table></div>';
+ }
+ $('#dt').innerHTML=html;$('#home').hidden=true;$('#dt').hidden=false;scrollTo(0,0);
 }
 function twRenderList(){
  const root=$('#twList');if(!root)return;

@@ -1013,11 +1013,27 @@ function crOpenTotal(){crOpen({});}
 function crExportBar(){return '<div class="fl" style="margin:10px 0"><button class="back" type="button" onclick="crExportSummary(\'copy\')">Copy</button><button class="back" type="button" onclick="crExportSummary(\'pdf\')">Download PDF</button><button class="back" type="button" onclick="crExportSummary(\'excel\')">Download Excel</button><span id="crExportMsg" class="mu" role="status"></span></div>'}
 function crExportSummary(action){
  const table=$('#crMatrix table'),msg=$('#crExportMsg');if(!table||!msg)return;
- const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{const v=(cell.innerText||cell.textContent||'').trim(),tg=cell.querySelector('.tw-target'),x={v,s:tg?7:(row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1)};G[ri+','+ci]=x}));
  const title='PH-53 '+($('#crType')?.selectedOptions?.[0]?.textContent||'Summary')+' Summary';
- if(action==='copy'){cp(G,msg);return}
- if(action==='pdf'){printGridPDF(G,title,msg);return}
- if(action==='excel'){sv(title+'.xlsx',xlsx([['Summary',{G,M:[]}]]),msg);return}
+ if(action!=='excel'){
+  const G={};[...table.rows].forEach((row,ri)=>[...row.cells].forEach((cell,ci)=>{G[ri+','+ci]={v:(cell.innerText||cell.textContent||'').trim(),s:row.parentElement.tagName==='THEAD'?2:row.parentElement.tagName==='TFOOT'?3:1}}));
+  if(action==='copy'){cp(G,msg);return}
+  if(action==='pdf'){printGridPDF(G,title,msg);return}
+  return;
+ }
+ const sourceRows=[...table.rows],splitCols=new Set();
+ sourceRows.forEach(row=>[...row.cells].forEach((cell,ci)=>{if(cell.querySelector('.tw-counts,.tw-ongoing,.tw-target'))splitCols.add(ci)}));
+ const G={};sourceRows.forEach((row,ri)=>{let out=0;[...row.cells].forEach((cell,ci)=>{
+  const head=row.parentElement.tagName==='THEAD',foot=row.parentElement.tagName==='TFOOT',baseStyle=head?2:foot?3:1;
+  if(splitCols.has(ci)){
+   if(head){const h=(cell.innerText||cell.textContent||'').trim();G[ri+','+out++]={v:h+' Ongoing',s:2};G[ri+','+out++]={v:h+' Target',s:2};return}
+   const on=cell.querySelector('.tw-ongoing'),tg=cell.querySelector('.tw-target');
+   const ongoing=on?(on.textContent||'').trim():tg?'':(cell.innerText||cell.textContent||'').trim();
+   const target=tg?(tg.textContent||'').trim():'';
+   G[ri+','+out++]={v:ongoing,s:baseStyle};
+   G[ri+','+out++]={v:target,s:tg?7:baseStyle};
+  }else G[ri+','+out++]={v:(cell.innerText||cell.textContent||'').trim(),s:baseStyle};
+ })});
+ sv(title+'.xlsx',xlsx([['Summary',{G,M:[]}]]),msg);
 }
 function crRenderTable(){
  const W=crBase(),type=$('#crType')?.value||'custom',root=$('#crMatrix');window.__CR_TYPE=type;
